@@ -53,10 +53,11 @@ add_action( 'after_setup_theme', 'cupconvert_setup' );
  * mode before first paint — the enqueued copy only wires the click handler.
  */
 function cupconvert_assets() {
-	$tokens_path = CUPCONVERT_DIR . '/assets/css/tokens.css';
-	$main_path   = CUPCONVERT_DIR . '/assets/css/main.css';
-	$toggle_path = CUPCONVERT_DIR . '/assets/js/theme-toggle.js';
-	$conv_path   = CUPCONVERT_DIR . '/assets/js/converter.js';
+	$tokens_path  = CUPCONVERT_DIR . '/assets/css/tokens.css';
+	$main_path    = CUPCONVERT_DIR . '/assets/css/main.css';
+	$toggle_path  = CUPCONVERT_DIR . '/assets/js/theme-toggle.js';
+	$conv_path    = CUPCONVERT_DIR . '/assets/js/converter.js';
+	$sidebar_path = CUPCONVERT_DIR . '/assets/js/sidebar.js';
 
 	// filemtime() cache-busting: version string changes the instant a file is
 	// edited, so browsers/CDNs never serve a stale asset after deploy.
@@ -64,11 +65,14 @@ function cupconvert_assets() {
 	wp_enqueue_style( 'cupconvert-main', CUPCONVERT_URI . '/assets/css/main.css', array( 'cupconvert-tokens' ), file_exists( $main_path ) ? filemtime( $main_path ) : CUPCONVERT_VERSION );
 
 	wp_enqueue_script( 'cupconvert-theme-toggle', CUPCONVERT_URI . '/assets/js/theme-toggle.js', array(), file_exists( $toggle_path ) ? filemtime( $toggle_path ) : CUPCONVERT_VERSION, false );
+	wp_enqueue_script( 'cupconvert-sidebar', CUPCONVERT_URI . '/assets/js/sidebar.js', array(), file_exists( $sidebar_path ) ? filemtime( $sidebar_path ) : CUPCONVERT_VERSION, false );
 
 	wp_enqueue_script( 'cupconvert-converter', CUPCONVERT_URI . '/assets/js/converter.js', array(), file_exists( $conv_path ) ? filemtime( $conv_path ) : CUPCONVERT_VERSION, true );
 	wp_localize_script( 'cupconvert-converter', 'cupconvertData', array(
-		'ingredients' => cupconvert_get_ingredient_data(),
-		'units'       => cupconvert_get_unit_data(),
+		'ingredients'  => cupconvert_get_ingredient_data(),
+		'units'        => cupconvert_get_unit_data(),
+		'cupStandards' => cupconvert_get_cup_standards(),
+		'convertBase'  => home_url( '/convert/' ),
 	) );
 }
 add_action( 'wp_enqueue_scripts', 'cupconvert_assets' );

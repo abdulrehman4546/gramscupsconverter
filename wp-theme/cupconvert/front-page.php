@@ -24,6 +24,9 @@ $ingredients = cupconvert_get_ingredient_data();
 		<?php cupconvert_ad_slot( 'incontent' ); ?>
 	</section>
 
+	<?php get_template_part( 'template-parts/density-compare' ); ?>
+	<?php get_template_part( 'template-parts/recipe-scaler' ); ?>
+	<?php get_template_part( 'template-parts/oven-temp-widget' ); ?>
 	<?php get_template_part( 'template-parts/ingredient-grid', null, array( 'ingredients' => $ingredients ) ); ?>
 	<?php get_template_part( 'template-parts/reference-table', null, array( 'ingredients' => $ingredients ) ); ?>
 	<?php get_template_part( 'template-parts/faq-section' ); ?>

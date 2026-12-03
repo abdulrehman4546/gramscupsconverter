@@ -113,6 +113,22 @@ function cupconvert_get_categories() {
 }
 
 /**
+ * Cup standards, in ml. All ingredient densities in cupconvert_get_ingredient_data()
+ * are stored per US Customary cup (the default) — the client recomputes an
+ * effective grams-per-cup for any other standard as:
+ *   grams_per_cup * ( standard_ml / 236.588 )
+ * i.e. it treats grams-per-US-cup as a density (g/ml) and rescales by volume.
+ */
+function cupconvert_get_cup_standards() {
+	return array(
+		'us-customary' => array( 'label' => 'US Customary', 'ml' => 236.588 ),
+		'us-legal'     => array( 'label' => 'US Legal',     'ml' => 240 ),
+		'metric'       => array( 'label' => 'Metric',       'ml' => 250 ),
+		'uk-imperial'  => array( 'label' => 'UK Imperial',  'ml' => 284.131 ),
+	);
+}
+
+/**
  * Non-ingredient unit ratios, all relative to one US customary cup (236.588 ml).
  */
 function cupconvert_get_unit_data() {
@@ -164,7 +180,17 @@ function cupconvert_unit_label( $code ) {
  * cupconvert_parse_conversion_slug() must be able to read back.
  */
 function cupconvert_build_conversion_slug( $amount, $from_unit, $ingredient_key, $to_unit ) {
-	$amount = is_numeric( $amount ) ? rtrim( rtrim( (string) $amount, '0' ), '.' ) : $amount;
+	// Only strip trailing zeros when there's actually a decimal point to
+	// strip them FROM (e.g. "100.50" -> "100.5"). Running rtrim(...,'0')
+	// on a plain integer string like "100" corrupts it to "1" — found via
+	// live testing when ingredient-grid.php started generating real links
+	// with round amounts (100g) and they all came out as "1-grams-...".
+	if ( is_numeric( $amount ) ) {
+		$amount = (string) $amount;
+		if ( false !== strpos( $amount, '.' ) ) {
+			$amount = rtrim( rtrim( $amount, '0' ), '.' );
+		}
+	}
 	if ( '' === $amount ) {
 		$amount = '0';
 	}

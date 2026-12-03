@@ -1,6 +1,10 @@
 <?php
 /**
- * Theme header.
+ * Theme header: bootstraps the app-shell (sidebar + main content column).
+ * The shell's opening markup lives here; footer.php closes it. Every
+ * template (front-page.php, single-conversion.php, page-legal.php) keeps
+ * its own <main id="main">...</main> exactly as before — only the wrapper
+ * divs around that <main> changed, not the templates themselves.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,33 +36,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
-<header class="site-header">
-	<div class="container site-header__inner">
-		<a class="site-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			Cup<span>Convert</span>
-		</a>
+<div class="app-shell">
 
-		<form class="site-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<label class="visually-hidden" for="cc-search"><?php esc_html_e( 'Search conversions', 'cupconvert' ); ?></label>
-			<input id="cc-search" type="search" name="s" placeholder="<?php esc_attr_e( 'e.g. 250 grams flour to cups', 'cupconvert' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
-		</form>
+	<div class="app-sidebar-overlay" id="cc-sidebar-overlay" hidden></div>
 
-		<nav class="quick-nav" aria-label="<?php esc_attr_e( 'Quick conversions', 'cupconvert' ); ?>">
-			<?php
-			if ( has_nav_menu( 'quick' ) ) {
-				wp_nav_menu( array( 'theme_location' => 'quick', 'container' => false, 'depth' => 1 ) );
-			} else {
-				?>
-				<a href="#converter">Grams ↔ Cups</a>
-				<a href="#reference">Reference Chart</a>
-				<a href="#faq">FAQ</a>
-				<?php
-			}
-			?>
-		</nav>
+	<?php get_template_part( 'template-parts/sidebar-nav' ); ?>
 
-		<button type="button" id="theme-toggle" class="theme-toggle" aria-label="<?php esc_attr_e( 'Toggle dark mode', 'cupconvert' ); ?>">🌙</button>
-	</div>
-</header>
+	<div class="app-content">
 
-<?php cupconvert_print_schema( cupconvert_schema_website() ); ?>
+		<div class="app-topbar">
+			<button type="button" id="cc-sidebar-open" class="sidebar-open-btn" aria-label="<?php esc_attr_e( 'Open menu', 'cupconvert' ); ?>" aria-expanded="false" aria-controls="cc-sidebar">
+				<span></span><span></span><span></span>
+			</button>
+			<a class="site-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">Cup<span>Convert</span></a>
+		</div>
+
+		<?php cupconvert_print_schema( cupconvert_schema_website() ); ?>

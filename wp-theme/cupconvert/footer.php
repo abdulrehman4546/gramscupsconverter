@@ -8,6 +8,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 	<footer class="site-footer">
+		<div class="trust-strip">
+			<div class="container trust-strip__inner">
+				<span class="trust-strip__badge">✓</span>
+				<p>
+					<?php esc_html_e( 'Ingredient densities are cross-checked against USDA FoodData Central and the King Arthur Baking ingredient weight chart. Ingredients not yet independently verified are clearly labeled on their conversion page.', 'cupconvert' ); ?>
+				</p>
+			</div>
+		</div>
 		<div class="container">
 			<div class="footer-grid">
 				<div class="footer-col">
@@ -47,6 +55,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		</div>
 	</footer>
+
+	</div><!-- /.app-content -->
+</div><!-- /.app-shell -->
 
 <?php wp_footer(); ?>
 </body>

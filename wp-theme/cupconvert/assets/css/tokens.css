@@ -17,6 +17,8 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Georgia", "Iowan Old Style", serif;
   --max-width: 1140px;
+  --sidebar-width: 240px;
+  --density-bar-color: #C4552B;
 }
 
 [data-theme="dark"]{
