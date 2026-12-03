@@ -17,6 +17,7 @@ require_once CUPCONVERT_DIR . '/inc/seo-schema.php';
 require_once CUPCONVERT_DIR . '/inc/ad-slots.php';
 require_once CUPCONVERT_DIR . '/inc/conversion-routes.php';
 require_once CUPCONVERT_DIR . '/inc/legal-pages.php';
+require_once CUPCONVERT_DIR . '/inc/evergreen-pages.php';
 
 /**
  * The /convert/... rewrite rule only takes effect after a rewrite flush.
