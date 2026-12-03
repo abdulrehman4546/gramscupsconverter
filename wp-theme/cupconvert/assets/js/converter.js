@@ -70,20 +70,69 @@
 	}
 
 	/**
-	 * Nearest-eighth fraction display for a cup amount, e.g. 1.66 -> "1 ⅔".
-	 * Falls back to the plain decimal for non-cup units (fractions only
-	 * make sense for cups in a kitchen context).
+	 * Nearest-kitchen-fraction display for a cup amount, e.g. 1.667 -> "1 ⅔".
+	 * Matches against the fractions an actual set of US measuring cups can
+	 * make (halves, thirds, quarters, eighths) rather than rounding to a
+	 * single fixed denominator, so 1/3-cup amounts don't get mangled into
+	 * the nearest eighth.
 	 */
-	var EIGHTHS = [ '', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞' ];
+	var FRACTIONS = [
+		{ v: 0, g: '' }, { v: 1 / 8, g: '⅛' }, { v: 1 / 6, g: '⅙' }, { v: 1 / 4, g: '¼' },
+		{ v: 1 / 3, g: '⅓' }, { v: 3 / 8, g: '⅜' }, { v: 1 / 2, g: '½' }, { v: 5 / 8, g: '⅝' },
+		{ v: 2 / 3, g: '⅔' }, { v: 3 / 4, g: '¾' }, { v: 5 / 6, g: '⅚' }, { v: 7 / 8, g: '⅞' }
+	];
+	function nearestFraction( frac ) {
+		var best = FRACTIONS[ 0 ];
+		var bestDiff = Math.abs( frac - best.v );
+		FRACTIONS.forEach( function ( f ) {
+			var diff = Math.abs( frac - f.v );
+			if ( diff < bestDiff ) { best = f; bestDiff = diff; }
+		} );
+		return best;
+	}
 	function toFraction( value ) {
 		var whole = Math.floor( value );
 		var frac = value - whole;
-		var eighths = Math.round( frac * 8 );
-		if ( eighths === 8 ) { whole += 1; eighths = 0; }
-		var fracStr = EIGHTHS[ eighths ];
-		if ( whole === 0 && fracStr ) return fracStr;
-		if ( ! fracStr ) return String( whole );
-		return whole + ' ' + fracStr;
+		var match = nearestFraction( frac );
+		if ( match.v === 1 ) { whole += 1; match = FRACTIONS[ 0 ]; }
+		if ( whole === 0 && match.g ) return match.g;
+		if ( ! match.g ) return String( whole );
+		return whole + ' ' + match.g;
+	}
+
+	/**
+	 * Decomposes a cup amount into a combination of the standard measuring
+	 * cups a US kitchen drawer actually has (1, 1/2, 1/3, 1/4 cup), e.g.
+	 * 1.667 -> "1 + 2 × ⅓ cup". Falls back to the plain fraction string
+	 * when nothing lines up cleanly with those four standard sizes.
+	 */
+	var STANDARD_CUP_SIZES = [ { v: 1 / 2, g: '½' }, { v: 1 / 3, g: '⅓' }, { v: 1 / 4, g: '¼' } ];
+	function cupBreakdown( totalCups ) {
+		var whole = Math.floor( totalCups + 1e-6 );
+		var frac = totalCups - whole;
+
+		if ( frac < 0.02 ) {
+			return whole + ( whole === 1 ? ' cup' : ' cups' );
+		}
+
+		var bestSize = null, bestCount = 0, bestError = Infinity;
+		STANDARD_CUP_SIZES.forEach( function ( size ) {
+			var count = Math.round( frac / size.v );
+			if ( count < 1 ) return;
+			var error = Math.abs( frac - count * size.v );
+			if ( error < bestError ) { bestError = error; bestSize = size; bestCount = count; }
+		} );
+
+		if ( ! bestSize || bestError > 0.04 ) {
+			// Nothing lines up with a standard cup cleanly — just show the fraction.
+			return toFraction( totalCups ) + ' cup' + ( totalCups > 1 ? 's' : '' );
+		}
+
+		var fracPart = bestCount + ' × ' + bestSize.g + ' cup';
+		if ( whole > 0 ) {
+			return whole + ' + ' + fracPart;
+		}
+		return fracPart;
 	}
 
 	function readUrlState() {
@@ -127,11 +176,15 @@
 		var elVerifiedBadge = document.getElementById( 'cc-ingredient-verified' );
 
 		var elFraction = document.getElementById( 'cc-result-fraction' );
-		var elDecimal = document.getElementById( 'cc-result-decimal' );
+		var elLead = document.getElementById( 'cc-result-lead' );
+		var elSecCups = document.getElementById( 'cc-sec-cups' );
 		var elSecTbsp = document.getElementById( 'cc-sec-tbsp' );
 		var elSecMl = document.getElementById( 'cc-sec-ml' );
-		var elSecOz = document.getElementById( 'cc-sec-oz' );
+		var elDensityLink = document.getElementById( 'cc-density-link' );
 		var elAccuracyNote = document.getElementById( 'cc-accuracy-note' );
+		var elMeasureMethod = document.getElementById( 'cc-measure-method' );
+		var elCupBreakdown = document.getElementById( 'cc-cup-breakdown' );
+		var elCupBreakdownMath = document.getElementById( 'cc-cup-breakdown-math' );
 
 		var hasConverter = !! ( elIngredient && elAmount );
 
@@ -172,6 +225,10 @@
 			if ( elAccuracyNote ) {
 				elAccuracyNote.textContent = ing.note || '';
 			}
+			if ( elMeasureMethod ) {
+				var method = ( data.methods && data.methods[ elIngredient.value ] ) || 'Spoon and level';
+				elMeasureMethod.textContent = method;
+			}
 		}
 
 		function recalculate() {
@@ -188,22 +245,44 @@
 			var ing = data.ingredients[ elIngredient.value ];
 			var ingredientName = ing ? ing.label : '';
 
-			if ( elFraction ) {
-				if ( elToUnit.value === 'cup' ) {
-					elFraction.textContent = toFraction( result ) + ' cups';
-				} else {
-					elFraction.textContent = formatNumber( result ) + ' ' + unitLabel( elToUnit.value );
-				}
-			}
-			if ( elDecimal ) {
-				elDecimal.textContent = formatNumber( result, 2 ) + ' ' + unitLabel( elToUnit.value ) + ' of ' + ingredientName;
+			if ( elLead ) {
+				elLead.textContent = formatNumber( amount ) + ' ' + unitLabel( elFromUnit.value ) + ' of ' + ingredientName + ' is';
 			}
 
-			// Secondary equivalents are always shown in tbsp / ml / oz,
-			// regardless of what "to unit" the user picked.
+			if ( elFraction ) {
+				elFraction.textContent = '';
+				var valueText, unitText;
+				if ( elToUnit.value === 'cup' ) {
+					valueText = toFraction( result );
+					unitText = ( result === 1 ) ? ' cup' : ' cups';
+				} else {
+					valueText = formatNumber( result );
+					unitText = ' ' + unitLabel( elToUnit.value );
+				}
+				elFraction.appendChild( document.createTextNode( valueText + ' ' ) );
+				var accentSpan = document.createElement( 'span' );
+				accentSpan.className = 'result-unit-accent';
+				accentSpan.textContent = unitText.trim();
+				elFraction.appendChild( accentSpan );
+			}
+
+			// The secondary line always shows US cups, tbsp, ml, and the
+			// ingredient's own density (as a link to the formula accordion)
+			// regardless of whatever "to unit" the user picked above.
+			var cupsAlways = fromGrams( grams, 'cup', gramsPerCup, mlpc );
+			if ( elSecCups ) elSecCups.textContent = formatNumber( cupsAlways, 2 );
 			if ( elSecTbsp ) elSecTbsp.textContent = formatNumber( fromGrams( grams, 'tbsp', gramsPerCup, mlpc ), 1 );
 			if ( elSecMl ) elSecMl.textContent = formatNumber( fromGrams( grams, 'ml', gramsPerCup, mlpc ), 1 );
-			if ( elSecOz ) elSecOz.textContent = formatNumber( fromGrams( grams, 'oz', gramsPerCup, mlpc ), 1 );
+			if ( elDensityLink ) elDensityLink.textContent = formatNumber( gramsPerCup, 0 ) + ' g per cup';
+
+			if ( elCupBreakdown ) {
+				if ( elToUnit.value === 'cup' ) {
+					elCupBreakdown.style.display = '';
+					if ( elCupBreakdownMath ) elCupBreakdownMath.textContent = cupBreakdown( result );
+				} else {
+					elCupBreakdown.style.display = 'none';
+				}
+			}
 
 			if ( elCopy ) { elCopy.dataset.copied = 'false'; elCopy.textContent = 'Copy Result'; }
 			if ( elShare ) { elShare.dataset.copied = 'false'; elShare.textContent = 'Copy Share Link'; }
@@ -246,6 +325,17 @@
 					elFromUnit.value = elToUnit.value;
 					elToUnit.value = fromVal;
 					recalculate();
+				} );
+			}
+
+			// "125 g per cup" links to the formula accordion below — a plain
+			// anchor handles the scroll on its own, this just also opens the
+			// <details> it points into (an anchor can't do that by itself).
+			if ( elDensityLink ) {
+				elDensityLink.addEventListener( 'click', function () {
+					var formulaBody = document.getElementById( 'cc-formula-body' );
+					var details = formulaBody ? formulaBody.closest( 'details' ) : null;
+					if ( details ) details.open = true;
 				} );
 			}
 

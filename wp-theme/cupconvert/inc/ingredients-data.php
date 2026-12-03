@@ -327,3 +327,35 @@ function cupconvert_get_conversion_content( $amount, $from_unit, $ingredient_key
 		),
 	);
 }
+
+/**
+ * Short "how to measure it" label per ingredient, shown next to the live
+ * result (e.g. "SPOON AND LEVEL"). A handful of ingredients get their own
+ * override below; everything else falls back to a sensible default for
+ * its category, so this never needs touching when a new ingredient is
+ * added to cupconvert_get_ingredient_data() without a method of its own.
+ */
+function cupconvert_get_measuring_method( $ingredient_key ) {
+	$overrides = array(
+		'brown-sugar'   => 'Pack firmly',
+		'butter'        => 'Pack firmly',
+		'peanut-butter' => 'Pack firmly',
+		'honey'         => 'Warm the cup, then level',
+		'powdered-sugar' => 'Sift, then spoon and level',
+	);
+	if ( isset( $overrides[ $ingredient_key ] ) ) {
+		return $overrides[ $ingredient_key ];
+	}
+
+	$ingredients = cupconvert_get_ingredient_data();
+	$category    = isset( $ingredients[ $ingredient_key ] ) ? $ingredients[ $ingredient_key ]['category'] : '';
+
+	$by_category = array(
+		'baking'      => 'Spoon and level',
+		'sweeteners'  => 'Spoon and level',
+		'dairy-fats'  => 'Spoon and level',
+		'liquids'     => 'Fill to the line',
+	);
+
+	return isset( $by_category[ $category ] ) ? $by_category[ $category ] : 'Spoon and level';
+}

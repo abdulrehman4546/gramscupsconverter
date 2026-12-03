@@ -17,7 +17,7 @@ $args = isset( $args ) && is_array( $args ) ? $args : array();
 $ingredients   = isset( $args['ingredients'] ) ? $args['ingredients'] : cupconvert_get_ingredient_data();
 $cup_standards = cupconvert_get_cup_standards();
 $preset_keys   = array( 'all-purpose-flour', 'granulated-sugar', 'butter', 'water', 'brown-sugar', 'rice-uncooked' );
-$amount_chips  = array( 50, 100, 150, 200, 250, 500 );
+$amount_chips  = array( 100, 200, 250, 300, 400, 500 );
 
 // Programmatic conversion pages (single-conversion.php) pass these so the
 // calculator opens already showing that exact conversion server-side —
@@ -112,14 +112,22 @@ $initial_to         = isset( $args['initial_to'] ) ? $args['initial_to'] : 'cup'
 	<div class="converter-col-output">
 
 		<div class="result-readout">
-			<div class="result-fraction" id="cc-result-fraction">1 ⅔ cups</div>
-			<div class="result-decimal" id="cc-result-decimal">1.66 cups</div>
-			<div class="result-secondary" id="cc-result-secondary">
-				<span><strong id="cc-sec-tbsp">26.7</strong> tbsp</span>
-				<span><strong id="cc-sec-ml">394.3</strong> ml</span>
-				<span><strong id="cc-sec-oz">13.9</strong> oz</span>
+			<p class="result-lead" id="cc-result-lead"><?php esc_html_e( '100 g of All-Purpose Flour is', 'cupconvert' ); ?></p>
+			<div class="result-fraction" id="cc-result-fraction">1 <span class="result-unit-accent">cup</span></div>
+			<div class="result-decimal" id="cc-result-secondary-line">
+				<strong id="cc-sec-cups">1.00</strong> US cups · <strong id="cc-sec-tbsp">16.0</strong> tbsp · <strong id="cc-sec-ml">189.3</strong> ml ·
+				<a href="#cc-formula-body" id="cc-density-link">125 g per cup</a>
+			</div>
+
+			<div class="measure-help" id="cc-measure-help">
+				<p class="measure-label"><?php esc_html_e( 'To measure it', 'cupconvert' ); ?> · <span id="cc-measure-method">Spoon and level</span></p>
+				<div class="cup-breakdown" id="cc-cup-breakdown">
+					<span class="cup-breakdown-math" id="cc-cup-breakdown-math">1 cup</span>
+				</div>
 			</div>
 		</div>
+
+		<a href="#recipe-scaler" class="cta-recipe"><?php esc_html_e( 'Convert a whole recipe', 'cupconvert' ); ?></a>
 
 		<div class="result-actions">
 			<button type="button" class="copy-btn" id="cc-copy"><?php esc_html_e( 'Copy Result', 'cupconvert' ); ?></button>

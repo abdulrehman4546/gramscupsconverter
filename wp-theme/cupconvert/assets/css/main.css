@@ -144,13 +144,29 @@ a:hover{text-decoration:underline}
 
 /* Live output readout */
 .result-readout{background:var(--color-chip-bg);border-radius:var(--radius-md);padding:20px}
-.result-readout .result-fraction{font-size:2rem;font-weight:800;color:var(--color-primary-dark);line-height:1.1}
-.result-readout .result-decimal{font-size:1rem;color:var(--color-text-muted);margin-top:2px}
-.result-readout .result-secondary{
-  display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--color-border);
-  font-size:.85rem;color:var(--color-text-muted);
+.result-readout .result-lead{font-size:.95rem;color:var(--color-text-muted);margin:0 0 6px}
+.result-readout .result-fraction{font-size:2.4rem;font-weight:800;color:var(--color-text);line-height:1.1}
+.result-readout .result-unit-accent{color:var(--color-primary-dark)}
+.result-readout .result-decimal{font-size:.92rem;color:var(--color-text-muted);margin-top:8px}
+.result-readout .result-decimal strong{color:var(--color-text);font-weight:700}
+.result-readout .result-decimal a{color:var(--color-primary-dark);text-decoration:underline}
+
+.measure-help{margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border)}
+.measure-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--color-text-muted);margin:0 0 10px}
+.measure-label span{color:var(--color-text)}
+.cup-breakdown{
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:14px 16px;font-size:1.15rem;font-weight:700;color:var(--color-text);
 }
-.result-readout .result-secondary strong{color:var(--color-text)}
+
+.cta-recipe{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--color-accent);color:#fff;border-radius:999px;
+  padding:14px 20px;font-weight:700;font-size:.95rem;min-height:44px;text-align:center;
+}
+.cta-recipe:hover{background:#45613a;text-decoration:none;color:#fff}
+[data-theme="dark"] .cta-recipe:hover{background:#7c9169}
+
 .result-actions{display:flex;flex-wrap:wrap;gap:10px}
 .copy-btn, .share-btn{
   background:var(--color-primary);color:#fff;border:none;border-radius:var(--radius-md);
