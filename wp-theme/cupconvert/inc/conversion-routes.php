@@ -29,8 +29,16 @@ add_filter( 'query_vars', 'cupconvert_register_query_vars' );
 
 /**
  * Resolve the current request into a validated conversion-state array, or
- * false if this isn't a conversion request (lets callers bail out early).
- * Supports both the slug route and ?amount=&from=&to=&ingredient=.
+ * false if this isn't a conversion request, or matched the route but is
+ * invalid (caller is responsible for telling those two cases apart via
+ * cupconvert_is_route_request() if it matters — see pre_get_posts below).
+ *
+ * Deliberately does NOT run the slug through sanitize_title(): that
+ * function rewrites '.' to '-', which would corrupt decimal amounts like
+ * "100.5" before they ever reach the regex. The regex in
+ * cupconvert_parse_conversion_slug() is itself a strict whitelist
+ * (digits, one optional '.', lowercase letters, hyphens, fully anchored),
+ * so it is the sanitization step — nothing unsafe can pass it.
  */
 function cupconvert_resolve_conversion_state() {
 	$route = get_query_var( CUPCONVERT_ROUTE_VAR, '' );
@@ -43,32 +51,44 @@ function cupconvert_resolve_conversion_state() {
 		if ( ! isset( $_GET['amount'], $_GET['from'], $_GET['to'], $_GET['ingredient'] ) ) {
 			return false;
 		}
-		$slug = cupconvert_build_conversion_slug(
-			sanitize_text_field( wp_unslash( $_GET['amount'] ) ),
-			cupconvert_unit_slug_to_code( sanitize_text_field( wp_unslash( $_GET['from'] ) ) ) ?: sanitize_text_field( wp_unslash( $_GET['from'] ) ),
-			sanitize_title( wp_unslash( $_GET['ingredient'] ) ),
-			cupconvert_unit_slug_to_code( sanitize_text_field( wp_unslash( $_GET['to'] ) ) ) ?: sanitize_text_field( wp_unslash( $_GET['to'] ) )
-		);
+
+		$amount_raw  = sanitize_text_field( wp_unslash( $_GET['amount'] ) );
+		$from_slug   = sanitize_text_field( wp_unslash( $_GET['from'] ) );
+		$to_slug     = sanitize_text_field( wp_unslash( $_GET['to'] ) );
+		$ingredient  = sanitize_title( wp_unslash( $_GET['ingredient'] ) ); // ingredient keys never contain '.', safe to sanitize_title.
+
+		$slug = sprintf( '%s-%s-%s-to-%s', $amount_raw, $from_slug, $ingredient, $to_slug );
 	} else {
-		$slug = sanitize_title( $route );
+		// Comes straight from the rewrite match — not from $_GET, and
+		// validated below by a fully-anchored regex. See docblock above
+		// for why this is NOT passed through sanitize_title() first.
+		$slug = $route;
 	}
 
 	return cupconvert_parse_conversion_slug( $slug );
 }
 
 /**
- * Load single-conversion.php for any request this route owns, and mark
- * the main query as a legitimate 200 (not a 404) once we know the slug
- * parses to a real, valid conversion.
+ * True if the current request matched our /convert/... rewrite rule at
+ * all, regardless of whether the slug it carried turned out to be valid.
+ * Lets pre_get_posts tell "not our route" apart from "our route, bad slug".
+ */
+function cupconvert_is_route_request() {
+	return '' !== get_query_var( CUPCONVERT_ROUTE_VAR, '' );
+}
+
+/**
+ * Load single-conversion.php for any request this route owns. Invalid
+ * slugs are left alone here — pre_get_posts already forced a real 404
+ * for those, so $template is WordPress's own 404 template by this point.
  */
 function cupconvert_template_include( $template ) {
-	if ( '' === get_query_var( CUPCONVERT_ROUTE_VAR, '' ) ) {
+	if ( ! cupconvert_is_route_request() ) {
 		return $template;
 	}
 
-	$state = cupconvert_resolve_conversion_state();
-	if ( false === $state ) {
-		return $template; // Falls through to WordPress's normal 404 handling.
+	if ( false === cupconvert_resolve_conversion_state() ) {
+		return $template;
 	}
 
 	$found = locate_template( 'single-conversion.php' );
@@ -77,19 +97,54 @@ function cupconvert_template_include( $template ) {
 add_filter( 'template_include', 'cupconvert_template_include' );
 
 /**
- * Prevent WordPress from 404-ing a valid /convert/... request before our
- * template has a chance to run (it checks the main query's is_404()).
+ * Make the main query match what the route actually is:
+ *  - valid /convert/... request  -> treat as a real page, not a 404,
+ *    and skip the wasted "latest posts" SQL query WP_Query would
+ *    otherwise run for an unrecognized custom query var.
+ *  - /convert/... with a slug that FAILS validation -> force a proper
+ *    404 (WP_Query::set_404()) instead of silently falling through to
+ *    the home/blog listing, which is what an unhandled custom query var
+ *    resolves to by default and would otherwise serve a 200 for garbage input.
+ *  - anything else (normal pages, archives, search, admin, REST, feeds)
+ *    -> untouched, exits on the first line.
  */
 function cupconvert_fix_main_query( $query ) {
-	if ( ! $query->is_main_query() ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
 		return;
 	}
-	if ( '' === $query->get( CUPCONVERT_ROUTE_VAR, '' ) ) {
+	if ( ! cupconvert_is_route_request() ) {
 		return;
 	}
-	if ( false !== cupconvert_resolve_conversion_state() ) {
-		$query->is_404 = false;
-		$query->is_page = true;
+
+	if ( false === cupconvert_resolve_conversion_state() ) {
+		$query->set_404();
+		return;
 	}
+
+	$query->is_404 = false;
+	$query->is_page = true;
+	$query->is_home = false;
+	$query->is_singular = true;
 }
 add_action( 'pre_get_posts', 'cupconvert_fix_main_query' );
+
+/**
+ * Short-circuit the actual SQL for a valid /convert/... request — there is
+ * no real WP_Post behind this URL, so there is nothing worth querying the
+ * database for. single-conversion.php renders entirely from
+ * cupconvert_resolve_conversion_state() + ingredients-data.php, never from
+ * the post loop, so an empty result set here is correct, not a bug.
+ */
+function cupconvert_skip_query_for_route( $posts, $query ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return $posts;
+	}
+	if ( ! cupconvert_is_route_request() ) {
+		return $posts;
+	}
+	if ( false === cupconvert_resolve_conversion_state() ) {
+		return $posts; // Invalid slug: let the (now 404) query run normally so theme 404 handling behaves as expected.
+	}
+	return array(); // Valid conversion route: no posts needed, skip the DB round-trip.
+}
+add_filter( 'posts_pre_query', 'cupconvert_skip_query_for_route', 10, 2 );
