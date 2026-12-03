@@ -1,0 +1,14 @@
+/*
+Theme Name: CupConvert
+Theme URI: https://example.com
+Author: CupConvert Team
+Description: Ultra-fast, mobile-first cooking measurement converter theme. Grams, cups, ml, oz, tbsp, tsp with ingredient density support.
+Version: 1.0.0
+Requires at least: 6.0
+Requires PHP: 7.4
+Text Domain: cupconvert
+*/
+
+/* This file is WordPress's required theme-header entry point only.
+   Actual styles live in assets/css/tokens.css and assets/css/main.css,
+   enqueued separately in functions.php (parallel requests, no @import chain). */

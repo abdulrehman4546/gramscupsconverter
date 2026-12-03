@@ -1,0 +1,67 @@
+<?php
+/**
+ * CupConvert theme bootstrap: setup, asset enqueue, includes only.
+ * Data lives in inc/ingredients-data.php, schema in inc/seo-schema.php,
+ * ad markup in inc/ad-slots.php — this file wires them together.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'CUPCONVERT_VERSION', '1.0.0' );
+define( 'CUPCONVERT_DIR', get_template_directory() );
+define( 'CUPCONVERT_URI', get_template_directory_uri() );
+
+require_once CUPCONVERT_DIR . '/inc/ingredients-data.php';
+require_once CUPCONVERT_DIR . '/inc/seo-schema.php';
+require_once CUPCONVERT_DIR . '/inc/ad-slots.php';
+
+/**
+ * Theme setup: menus, title-tag support, etc.
+ */
+function cupconvert_setup() {
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption' ) );
+
+	register_nav_menus(
+		array(
+			'quick'  => __( 'Quick Conversion Links', 'cupconvert' ),
+			'footer' => __( 'Footer Menu', 'cupconvert' ),
+		)
+	);
+}
+add_action( 'after_setup_theme', 'cupconvert_setup' );
+
+/**
+ * Enqueue styles (tokens first, then layout) and the two JS modules.
+ * theme-toggle.js is also inlined early in header.php to set the color
+ * mode before first paint — the enqueued copy only wires the click handler.
+ */
+function cupconvert_assets() {
+	$tokens_path = CUPCONVERT_DIR . '/assets/css/tokens.css';
+	$main_path   = CUPCONVERT_DIR . '/assets/css/main.css';
+	$toggle_path = CUPCONVERT_DIR . '/assets/js/theme-toggle.js';
+	$conv_path   = CUPCONVERT_DIR . '/assets/js/converter.js';
+
+	// filemtime() cache-busting: version string changes the instant a file is
+	// edited, so browsers/CDNs never serve a stale asset after deploy.
+	wp_enqueue_style( 'cupconvert-tokens', CUPCONVERT_URI . '/assets/css/tokens.css', array(), file_exists( $tokens_path ) ? filemtime( $tokens_path ) : CUPCONVERT_VERSION );
+	wp_enqueue_style( 'cupconvert-main', CUPCONVERT_URI . '/assets/css/main.css', array( 'cupconvert-tokens' ), file_exists( $main_path ) ? filemtime( $main_path ) : CUPCONVERT_VERSION );
+
+	wp_enqueue_script( 'cupconvert-theme-toggle', CUPCONVERT_URI . '/assets/js/theme-toggle.js', array(), file_exists( $toggle_path ) ? filemtime( $toggle_path ) : CUPCONVERT_VERSION, false );
+
+	wp_enqueue_script( 'cupconvert-converter', CUPCONVERT_URI . '/assets/js/converter.js', array(), file_exists( $conv_path ) ? filemtime( $conv_path ) : CUPCONVERT_VERSION, true );
+	wp_localize_script( 'cupconvert-converter', 'cupconvertData', array(
+		'ingredients' => cupconvert_get_ingredient_data(),
+		'units'       => cupconvert_get_unit_data(),
+	) );
+}
+add_action( 'wp_enqueue_scripts', 'cupconvert_assets' );
+
+/**
+ * style.css still has to exist with the theme header WordPress reads from
+ * Appearance > Themes, but its own CSS rules are empty — real styles are
+ * the two enqueued files above, loaded in parallel instead of via @import.
+ */
