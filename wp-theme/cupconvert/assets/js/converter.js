@@ -154,5 +154,42 @@
 		} );
 
 		recalculate();
+
+		// ---- Ingredient search + category filter (ingredient-grid.php) ----
+		var searchInput = document.getElementById( 'cc-ingredient-search' );
+		var cardsWrap = document.getElementById( 'cc-ingredient-cards' );
+		var emptyMsg = document.getElementById( 'cc-ingredient-empty' );
+		var categoryChips = document.querySelectorAll( '.category-chip' );
+		var activeCategory = 'all';
+
+		function applyIngredientFilter() {
+			if ( ! cardsWrap ) return;
+			var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+			var cards = cardsWrap.querySelectorAll( '.ingredient-card' );
+			var visibleCount = 0;
+
+			cards.forEach( function ( card ) {
+				var matchesCategory = activeCategory === 'all' || card.getAttribute( 'data-category' ) === activeCategory;
+				var matchesSearch = ! query || card.getAttribute( 'data-search' ).indexOf( query ) !== -1;
+				var show = matchesCategory && matchesSearch;
+				card.style.display = show ? '' : 'none';
+				if ( show ) visibleCount++;
+			} );
+
+			if ( emptyMsg ) emptyMsg.hidden = visibleCount !== 0;
+		}
+
+		if ( searchInput ) {
+			searchInput.addEventListener( 'input', applyIngredientFilter );
+		}
+
+		categoryChips.forEach( function ( chip ) {
+			chip.addEventListener( 'click', function () {
+				categoryChips.forEach( function ( c ) { c.classList.remove( 'is-active' ); } );
+				chip.classList.add( 'is-active' );
+				activeCategory = chip.getAttribute( 'data-category' );
+				applyIngredientFilter();
+			} );
+		} );
 	} );
 })();

@@ -107,6 +107,49 @@ function cupconvert_schema_conversion_tool() {
 }
 
 /**
+ * HowTo schema for a single programmatic conversion page — describes the
+ * conversion as a 2-step process so it's eligible for HowTo rich results,
+ * distinct from the site-wide SoftwareApplication schema above.
+ *
+ * @param string $amount
+ * @param string $from_unit  Internal unit code (g, cup, ml, oz, tbsp, tsp).
+ * @param array  $ingredient The ingredient's data row from ingredients-data.php.
+ * @param string $to_unit    Internal unit code.
+ * @param float  $result
+ */
+function cupconvert_schema_howto( $amount, $from_unit, array $ingredient, $to_unit, $result ) {
+	$from_label = cupconvert_unit_label( $from_unit );
+	$to_label   = cupconvert_unit_label( $to_unit );
+
+	return array(
+		'@context'    => 'https://schema.org',
+		'@type'       => 'HowTo',
+		'name'        => sprintf( 'Convert %s %s of %s to %s', $amount, $from_label, $ingredient['label'], $to_label ),
+		'description' => sprintf(
+			'Step-by-step conversion of %s %s of %s into %s, using a density of %s grams per US cup.',
+			$amount, $from_label, $ingredient['label'], $to_label, $ingredient['grams_per_cup']
+		),
+		'step' => array(
+			array(
+				'@type'    => 'HowToStep',
+				'position' => 1,
+				'name'     => 'Convert to grams',
+				'text'     => sprintf(
+					'Multiply or divide %s %s of %s by its density (%s g per cup) to get the equivalent weight in grams.',
+					$amount, $from_label, $ingredient['label'], $ingredient['grams_per_cup']
+				),
+			),
+			array(
+				'@type'    => 'HowToStep',
+				'position' => 2,
+				'name'     => sprintf( 'Convert grams to %s', $to_label ),
+				'text'     => sprintf( 'Convert that gram weight into %s, giving a final result of %s %s.', $to_label, $result, $to_label ),
+			),
+		),
+	);
+}
+
+/**
  * Echo one schema array as a <script type="application/ld+json"> block.
  */
 function cupconvert_print_schema( array $schema ) {

@@ -12,13 +12,21 @@ if ( ! isset( $ingredients ) ) {
 	$ingredients = cupconvert_get_ingredient_data();
 }
 $preset_keys = array( 'all-purpose-flour', 'granulated-sugar', 'butter', 'water', 'brown-sugar', 'rice-uncooked' );
+
+// Programmatic conversion pages (single-conversion.php) pass these so the
+// calculator opens already showing that exact conversion server-side —
+// the client-side URL-state in converter.js only covers the ?query= form.
+$initial_ingredient = isset( $initial_ingredient ) ? $initial_ingredient : 'all-purpose-flour';
+$initial_amount     = isset( $initial_amount ) ? $initial_amount : 100;
+$initial_from       = isset( $initial_from ) ? $initial_from : 'g';
+$initial_to         = isset( $initial_to ) ? $initial_to : 'cup';
 ?>
 <div class="converter-card" id="converter">
 	<div class="field ingredient-row">
 		<label for="cc-ingredient"><?php esc_html_e( 'Ingredient', 'cupconvert' ); ?></label>
 		<select id="cc-ingredient">
 			<?php foreach ( $ingredients as $key => $data ) : ?>
-				<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $data['emoji'] . ' ' . $data['label'] ); ?></option>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $initial_ingredient ); ?>><?php echo esc_html( $data['emoji'] . ' ' . $data['label'] ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</div>
@@ -26,7 +34,7 @@ $preset_keys = array( 'all-purpose-flour', 'granulated-sugar', 'butter', 'water'
 	<div class="converter-grid">
 		<div class="field">
 			<label for="cc-amount"><?php esc_html_e( 'Amount', 'cupconvert' ); ?></label>
-			<input type="number" id="cc-amount" inputmode="decimal" value="100" min="0" step="any">
+			<input type="number" id="cc-amount" inputmode="decimal" value="<?php echo esc_attr( $initial_amount ); ?>" min="0" step="any">
 		</div>
 
 		<button type="button" class="swap-btn" id="cc-swap" aria-label="<?php esc_attr_e( 'Swap units', 'cupconvert' ); ?>">⇄</button>
@@ -34,12 +42,12 @@ $preset_keys = array( 'all-purpose-flour', 'granulated-sugar', 'butter', 'water'
 		<div class="field">
 			<label for="cc-from-unit"><?php esc_html_e( 'From unit', 'cupconvert' ); ?></label>
 			<select id="cc-from-unit">
-				<option value="g">grams (g)</option>
-				<option value="cup">cups</option>
-				<option value="ml">milliliters (ml)</option>
-				<option value="oz">ounces (oz)</option>
-				<option value="tbsp">tablespoons (tbsp)</option>
-				<option value="tsp">teaspoons (tsp)</option>
+				<option value="g" <?php selected( $initial_from, 'g' ); ?>>grams (g)</option>
+				<option value="cup" <?php selected( $initial_from, 'cup' ); ?>>cups</option>
+				<option value="ml" <?php selected( $initial_from, 'ml' ); ?>>milliliters (ml)</option>
+				<option value="oz" <?php selected( $initial_from, 'oz' ); ?>>ounces (oz)</option>
+				<option value="tbsp" <?php selected( $initial_from, 'tbsp' ); ?>>tablespoons (tbsp)</option>
+				<option value="tsp" <?php selected( $initial_from, 'tsp' ); ?>>teaspoons (tsp)</option>
 			</select>
 		</div>
 	</div>
@@ -47,12 +55,12 @@ $preset_keys = array( 'all-purpose-flour', 'granulated-sugar', 'butter', 'water'
 	<div class="field" style="margin-top:14px">
 		<label for="cc-to-unit"><?php esc_html_e( 'Convert to', 'cupconvert' ); ?></label>
 		<select id="cc-to-unit">
-			<option value="cup">cups</option>
-			<option value="g">grams (g)</option>
-			<option value="ml">milliliters (ml)</option>
-			<option value="oz">ounces (oz)</option>
-			<option value="tbsp">tablespoons (tbsp)</option>
-			<option value="tsp">teaspoons (tsp)</option>
+			<option value="cup" <?php selected( $initial_to, 'cup' ); ?>>cups</option>
+			<option value="g" <?php selected( $initial_to, 'g' ); ?>>grams (g)</option>
+			<option value="ml" <?php selected( $initial_to, 'ml' ); ?>>milliliters (ml)</option>
+			<option value="oz" <?php selected( $initial_to, 'oz' ); ?>>ounces (oz)</option>
+			<option value="tbsp" <?php selected( $initial_to, 'tbsp' ); ?>>tablespoons (tbsp)</option>
+			<option value="tsp" <?php selected( $initial_to, 'tsp' ); ?>>teaspoons (tsp)</option>
 		</select>
 	</div>
 

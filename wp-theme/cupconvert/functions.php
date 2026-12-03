@@ -15,6 +15,19 @@ define( 'CUPCONVERT_URI', get_template_directory_uri() );
 require_once CUPCONVERT_DIR . '/inc/ingredients-data.php';
 require_once CUPCONVERT_DIR . '/inc/seo-schema.php';
 require_once CUPCONVERT_DIR . '/inc/ad-slots.php';
+require_once CUPCONVERT_DIR . '/inc/conversion-routes.php';
+require_once CUPCONVERT_DIR . '/inc/legal-pages.php';
+
+/**
+ * The /convert/... rewrite rule only takes effect after a rewrite flush.
+ * Doing it once on theme activation means no one has to remember to visit
+ * Settings > Permalinks and click Save by hand after deploying this theme.
+ */
+function cupconvert_flush_rewrites_on_activation() {
+	cupconvert_register_routes();
+	flush_rewrite_rules();
+}
+add_action( 'after_switch_theme', 'cupconvert_flush_rewrites_on_activation' );
 
 /**
  * Theme setup: menus, title-tag support, etc.
