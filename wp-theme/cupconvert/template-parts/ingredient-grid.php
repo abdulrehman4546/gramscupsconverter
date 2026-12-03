@@ -9,10 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! isset( $ingredients ) ) {
-	$ingredients = cupconvert_get_ingredient_data();
-}
-$categories = cupconvert_get_categories();
+// get_template_part()'s $args is NOT auto-extracted into named variables
+// by WordPress core — it arrives as the array $args itself. See the
+// docblock in template-parts/converter-box.php for the full explanation.
+$args        = isset( $args ) && is_array( $args ) ? $args : array();
+$ingredients = isset( $args['ingredients'] ) ? $args['ingredients'] : cupconvert_get_ingredient_data();
+$categories  = cupconvert_get_categories();
 ?>
 <section class="section container" id="popular">
 	<h2><?php esc_html_e( 'Popular Ingredient Conversions', 'cupconvert' ); ?></h2>

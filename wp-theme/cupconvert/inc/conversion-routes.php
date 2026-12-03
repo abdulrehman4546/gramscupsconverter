@@ -117,14 +117,29 @@ function cupconvert_fix_main_query( $query ) {
 	}
 
 	if ( false === cupconvert_resolve_conversion_state() ) {
+		// $query->set_404() only sets the WP_Query flag. WP::handle_404()
+		// (wp-includes/class-wp.php) checks "if ( is_404() ) { return; }"
+		// BEFORE it would otherwise call status_header(404) itself — it
+		// assumes that whoever already flagged is_404 also already sent
+		// the real HTTP status. Pre-setting the flag without sending the
+		// header ourselves here means handle_404() sees "already handled"
+		// and silently skips status_header(404) entirely, so the response
+		// would ship as 200 with the body WordPress's 404 template cascade
+		// happens to render. Calling it explicitly closes that gap.
 		$query->set_404();
+		status_header( 404 );
+		nocache_headers();
 		return;
 	}
 
+	// Deliberately NOT setting is_page/is_singular here: WordPress's own
+	// WP::handle_404() forces a 404 for is_page()/is_single() queries that
+	// end up with an empty $wp_query->post (which this one always will —
+	// there's no real post behind a /convert/ URL), overriding is_404 we
+	// set below no matter what. Leaving the query as the default "is_home"
+	// shape sidesteps that check entirely; it doesn't require a post to
+	// avoid a 404, and single-conversion.php never reads from the loop anyway.
 	$query->is_404 = false;
-	$query->is_page = true;
-	$query->is_home = false;
-	$query->is_singular = true;
 }
 add_action( 'pre_get_posts', 'cupconvert_fix_main_query' );
 

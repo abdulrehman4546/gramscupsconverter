@@ -1,25 +1,30 @@
 <?php
 /**
  * Reusable grams <-> cups <-> oz <-> ml <-> tbsp <-> tsp converter UI.
- * Reads the shared $ingredients array; expects it to already be in scope
- * (front-page.php sets it before calling get_template_part()).
+ *
+ * get_template_part()'s third argument does NOT get extracted into named
+ * variables by WordPress core (load_template() only extracts
+ * $wp_query->query_vars) — it arrives here as the single array $args.
+ * Confirmed against wp-includes/template.php during live testing; an
+ * earlier version of this file assumed individually-extracted variables
+ * and silently always fell back to its defaults.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! isset( $ingredients ) ) {
-	$ingredients = cupconvert_get_ingredient_data();
-}
+$args = isset( $args ) && is_array( $args ) ? $args : array();
+
+$ingredients = isset( $args['ingredients'] ) ? $args['ingredients'] : cupconvert_get_ingredient_data();
 $preset_keys = array( 'all-purpose-flour', 'granulated-sugar', 'butter', 'water', 'brown-sugar', 'rice-uncooked' );
 
 // Programmatic conversion pages (single-conversion.php) pass these so the
 // calculator opens already showing that exact conversion server-side —
 // the client-side URL-state in converter.js only covers the ?query= form.
-$initial_ingredient = isset( $initial_ingredient ) ? $initial_ingredient : 'all-purpose-flour';
-$initial_amount     = isset( $initial_amount ) ? $initial_amount : 100;
-$initial_from       = isset( $initial_from ) ? $initial_from : 'g';
-$initial_to         = isset( $initial_to ) ? $initial_to : 'cup';
+$initial_ingredient = isset( $args['initial_ingredient'] ) ? $args['initial_ingredient'] : 'all-purpose-flour';
+$initial_amount     = isset( $args['initial_amount'] ) ? $args['initial_amount'] : 100;
+$initial_from       = isset( $args['initial_from'] ) ? $args['initial_from'] : 'g';
+$initial_to         = isset( $args['initial_to'] ) ? $args['initial_to'] : 'cup';
 ?>
 <div class="converter-card" id="converter">
 	<div class="field ingredient-row">

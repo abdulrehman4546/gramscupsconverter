@@ -7,10 +7,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! isset( $ingredients ) ) {
-	$ingredients = cupconvert_get_ingredient_data();
-}
-$top_ten = array_slice( $ingredients, 0, 10, true );
+// get_template_part()'s $args is NOT auto-extracted into named variables
+// by WordPress core — it arrives as the array $args itself. See the
+// docblock in template-parts/converter-box.php for the full explanation.
+$args        = isset( $args ) && is_array( $args ) ? $args : array();
+$ingredients = isset( $args['ingredients'] ) ? $args['ingredients'] : cupconvert_get_ingredient_data();
+$top_ten     = array_slice( $ingredients, 0, 10, true );
 ?>
 <section class="section container" id="reference">
 	<h2><?php esc_html_e( 'Quick Reference Chart', 'cupconvert' ); ?></h2>
