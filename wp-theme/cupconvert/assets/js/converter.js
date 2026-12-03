@@ -162,10 +162,10 @@
 			elCategoryBadge.textContent = CATEGORY_LABELS[ ing.category ] || ing.category;
 			if ( elVerifiedBadge ) {
 				if ( ing.verified ) {
-					elVerifiedBadge.textContent = 'checked against USDA data';
+					elVerifiedBadge.textContent = '✓ Verified';
 					elVerifiedBadge.className = 'verified';
 				} else {
-					elVerifiedBadge.textContent = 'estimate, not yet checked';
+					elVerifiedBadge.textContent = '⚠ Unverified estimate';
 					elVerifiedBadge.className = 'unverified';
 				}
 			}

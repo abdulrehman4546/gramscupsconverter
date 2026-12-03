@@ -93,8 +93,8 @@ $ingredients = cupconvert_get_ingredient_data();
 		<h2><?php esc_html_e( 'The Formula', 'cupconvert' ); ?></h2>
 		<p style="color:var(--color-text-muted)"><?php echo esc_html( $content['formula_text'] ); ?></p>
 		<?php if ( ! $ingredient['verified'] ) : ?>
-			<p style="border-left:2px solid var(--color-border);padding-left:14px;font-size:.9rem;font-style:italic;color:var(--color-text-muted)">
-				<?php esc_html_e( 'This density is a community-sourced estimate, not yet cross-checked against USDA/King Arthur data — treat it as approximate.', 'cupconvert' ); ?>
+			<p style="background:var(--color-chip-bg);padding:12px 16px;border-radius:var(--radius-md);font-size:.9rem">
+				⚠️ <?php esc_html_e( 'This density is a community-sourced estimate, not yet cross-checked against USDA/King Arthur data — treat it as approximate.', 'cupconvert' ); ?>
 			</p>
 		<?php endif; ?>
 	</section>

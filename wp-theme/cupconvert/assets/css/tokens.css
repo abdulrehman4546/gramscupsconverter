@@ -1,43 +1,35 @@
-/* Editorial culinary design tokens: a real kitchen notebook, not a SaaS
-   dashboard — unbleached-paper light mode, cast-iron dark mode, a
-   display serif for headings paired with a plain sans/mono for numbers.
-   No pure black/white, no neon, no cold slate-blue dark mode. */
+/* Warm-culinary design tokens: light/dark CSS variables + CLS ad-slot sizing. */
 
 :root{
-  --color-bg: #FAF7F2;
-  --color-surface: #F3EDE2;
-  --color-text: #1F1B18;
-  --color-text-muted: #6B5E52;
-  --color-border: rgba(31,27,24,.14);
-  --color-primary: #9A4A2A;
-  --color-primary-dark: #7C3A20;
-  --color-accent: #5F7350;
-  --color-chip-bg: #EFE6D8;
-  --radius-md: 8px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(31,27,24,.05);
-  --shadow-md: 0 2px 10px rgba(31,27,24,.06);
-  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --color-bg: #FBF7F2;
+  --color-surface: #FFFFFF;
+  --color-text: #2B241E;
+  --color-text-muted: #6B5F54;
+  --color-border: #E8DFD3;
+  --color-primary: #C4552B;
+  --color-primary-dark: #9E4220;
+  --color-accent: #4F7942;
+  --color-chip-bg: #F3E9DB;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(43,36,30,.06);
+  --shadow-md: 0 4px 16px rgba(43,36,30,.08);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-serif: "Georgia", "Iowan Old Style", serif;
   --max-width: 1140px;
   --sidebar-width: 240px;
-  --density-bar-color: #9A4A2A;
+  --density-bar-color: #C4552B;
 }
 
 [data-theme="dark"]{
-  --color-bg: #161412;
-  --color-surface: #1E1B18;
-  --color-text: #EFEAE2;
-  --color-text-muted: #A89A8A;
-  --color-border: rgba(239,234,226,.14);
-  --color-primary: #D4845E;
-  --color-primary-dark: #C06B45;
-  --color-accent: #8FA37D;
-  --color-chip-bg: #262220;
+  --color-bg: #1C1815;
+  --color-surface: #262019;
+  --color-text: #F3EAE0;
+  --color-text-muted: #B6A896;
+  --color-border: #3A322A;
+  --color-chip-bg: #322A22;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
-  --shadow-md: 0 2px 12px rgba(0,0,0,.35);
-  --density-bar-color: #D4845E;
+  --shadow-md: 0 4px 16px rgba(0,0,0,.4);
 }
 
 /* CLS-safe ad containers: fixed min-height reserved before the ad network
@@ -45,11 +37,11 @@
 .ad-slot{
   width:100%;margin:28px auto;display:flex;align-items:center;justify-content:center;
   background:var(--color-chip-bg);border:1px dashed var(--color-border);border-radius:var(--radius-md);
-  color:var(--color-text-muted);font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;
+  color:var(--color-text-muted);font-size:.8rem;overflow:hidden;
 }
 .ad-slot--leaderboard{min-height:90px;max-width:970px}
 .ad-slot--incontent{min-height:280px;max-width:728px;margin-top:32px}
 .ad-slot--sidebar{min-height:600px;width:300px;position:sticky;top:90px;display:none}
 @media(min-width:1024px){.ad-slot--sidebar{display:flex}}
 /* Keeps ad slots clear of the calculator's clickable controls (AdSense policy). */
-.ad-safe-spacer{height:28px}
+.ad-safe-spacer{height:24px}
