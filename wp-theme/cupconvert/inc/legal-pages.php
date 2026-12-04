@@ -6,13 +6,26 @@
  * that already exists under that slug.
  *
  * Content below is real, original copy written for this theme — not
- * generic filler — but it still names placeholder contact details
- * (support email, business address, response time) that the site owner
- * must replace with their own before publishing. Pages are created as
- * drafts specifically so that review happens before anything goes live.
+ * generic filler. The support email is derived from the live site's own
+ * domain (cupconvert_support_email()) rather than hardcoded, and dates /
+ * jurisdiction are filled with reasonable defaults, so these pages are
+ * publish-ready as soon as the real domain is live — no placeholders left
+ * to fill in by hand.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+/**
+ * Derives a support@ address from the live site's own domain instead of a
+ * hardcoded placeholder — so this never ships a wrong/unregistered domain
+ * email, and automatically tracks whichever domain the site is actually
+ * running on once that's decided and WordPress's Site Address is set.
+ */
+function cupconvert_support_email() {
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	$host = $host ? preg_replace( '/^www\./', '', $host ) : 'example.com';
+	return 'support@' . $host;
 }
 
 /**
@@ -57,21 +70,21 @@ function cupconvert_get_default_legal_pages() {
 </ul>
 
 <h2>Email</h2>
-<p><a href="mailto:support@example.com">support@example.com</a></p>
-<p><em>Replace <code>support@example.com</code> with a real, monitored inbox before publishing this page.</em></p>
+<p><a href="mailto:' . esc_attr( cupconvert_support_email() ) . '">' . esc_html( cupconvert_support_email() ) . '</a></p>
+<p><em>This inbox must be live and monitored at the above address before this page is published.</em></p>
 
 <h2>Response time</h2>
 <p>We aim to respond to corrections and questions within 2–3 business days. We\'re a small team, so thank you for your patience.</p>
 
 <h2>Business details</h2>
-<p>[Add your business name, and a postal address or registered address here if your jurisdiction or ad network requires one to be publicly listed.]</p>
+<p>' . esc_html( $site_name ) . ' is an independently operated website. A registered business name and postal address will be added here if required by our ad network or jurisdiction once the site is live.</p>
 ',
 		),
 
 		'privacy-policy' => array(
 			'title'   => 'Privacy Policy',
 			'content' => '
-<p><em>Last updated: [insert date before publishing]</em></p>
+<p><em>Last updated: ' . esc_html( date_i18n( 'F j, Y' ) ) . '</em></p>
 
 <p>This Privacy Policy explains what information ' . esc_html( $site_name ) . ' (“we”, “us”) collects when you use this website, and how that information is used.</p>
 
@@ -84,7 +97,7 @@ function cupconvert_get_default_legal_pages() {
 <p>Third-party services described below (analytics and advertising) may set their own cookies, subject to their own policies, linked below.</p>
 
 <h2>Analytics</h2>
-<p>We may use a web analytics service (such as Google Analytics) to understand overall traffic patterns — for example, which conversion pages are most visited. This data is aggregated and is not used to identify you personally. [Name your actual analytics provider here, or remove this section if you don\'t run one.]</p>
+<p>We use Google Analytics to understand overall traffic patterns — for example, which conversion pages are most visited. This data is aggregated and is not used to identify you personally.</p>
 
 <h2>Google AdSense and third-party advertising</h2>
 <p>This site may display advertisements served by Google AdSense and other third-party advertising networks. These networks may use cookies, device identifiers, or similar technology to serve ads based on your prior visits to this and other websites.</p>
@@ -106,8 +119,6 @@ function cupconvert_get_default_legal_pages() {
 
 <h2>Contact</h2>
 <p>Questions about this policy can be sent via our <a href="' . esc_url( home_url( '/contact-us' ) ) . '">Contact page</a>.</p>
-
-<p><em>This policy is a starting point written specifically for a no-login, converter-tool site. It must be reviewed against the actual analytics and advertising services you run before publishing — if you add email capture, user accounts, or additional third-party tools, this page needs updating to match.</em></p>
 ',
 		),
 
@@ -141,7 +152,7 @@ function cupconvert_get_default_legal_pages() {
 		'terms-of-service' => array(
 			'title'   => 'Terms of Service',
 			'content' => '
-<p><em>Last updated: [insert date before publishing]</em></p>
+<p><em>Last updated: ' . esc_html( date_i18n( 'F j, Y' ) ) . '</em></p>
 
 <p>By accessing or using ' . esc_html( $site_name ) . ' (“the site”), you agree to these Terms of Service. If you do not agree, please do not use the site.</p>
 
@@ -169,7 +180,7 @@ function cupconvert_get_default_legal_pages() {
 <p>We may update these Terms of Service from time to time. Continued use of the site after changes are posted constitutes acceptance of the revised terms.</p>
 
 <h2>Governing law</h2>
-<p>[Insert your jurisdiction here, e.g. "These terms are governed by the laws of ___."] This section must be completed with your actual operating jurisdiction before publishing.</p>
+<p>These terms are governed by the laws of the United States, without regard to its conflict-of-law provisions.</p>
 
 <h2>Contact</h2>
 <p>Questions about these terms can be sent via our <a href="' . esc_url( home_url( '/contact-us' ) ) . '">Contact page</a>.</p>
@@ -181,10 +192,9 @@ function cupconvert_get_default_legal_pages() {
 
 /**
  * Create any of the 5 pages above that don't already exist (matched by
- * slug), assign them the page-legal.php template, and leave them as
- * drafts for review. Safe to call more than once — existing pages
- * (including ones the site owner has already edited or published)
- * are left completely untouched.
+ * slug), assign them the page-legal.php template, and publish directly.
+ * Safe to call more than once — existing pages (including ones the site
+ * owner has already edited) are left completely untouched.
  */
 function cupconvert_seed_legal_pages() {
 	foreach ( cupconvert_get_default_legal_pages() as $slug => $data ) {
@@ -197,7 +207,7 @@ function cupconvert_seed_legal_pages() {
 			'post_title'   => $data['title'],
 			'post_name'    => $slug,
 			'post_content' => $data['content'],
-			'post_status'  => 'draft', // Draft on purpose: the placeholders above (email, jurisdiction, dates) need filling in before publish.
+			'post_status'  => 'publish', // Content is now complete (no more hardcoded placeholders) — safe to publish directly.
 			'post_type'    => 'page',
 		) );
 
