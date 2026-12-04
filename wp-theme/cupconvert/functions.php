@@ -70,8 +70,10 @@ function cupconvert_assets() {
 
 	wp_enqueue_script( 'cupconvert-converter', CUPCONVERT_URI . '/assets/js/converter.js', array(), file_exists( $conv_path ) ? filemtime( $conv_path ) : CUPCONVERT_VERSION, true );
 	$methods = array();
+	$sources = array();
 	foreach ( array_keys( cupconvert_get_ingredient_data() ) as $ingredient_key ) {
 		$methods[ $ingredient_key ] = cupconvert_get_measuring_method( $ingredient_key );
+		$sources[ $ingredient_key ] = cupconvert_get_ingredient_sources( $ingredient_key );
 	}
 
 	wp_localize_script( 'cupconvert-converter', 'cupconvertData', array(
@@ -79,6 +81,7 @@ function cupconvert_assets() {
 		'units'        => cupconvert_get_unit_data(),
 		'cupStandards' => cupconvert_get_cup_standards(),
 		'methods'      => $methods,
+		'sources'      => $sources,
 		'convertBase'  => home_url( '/convert/' ),
 	) );
 }

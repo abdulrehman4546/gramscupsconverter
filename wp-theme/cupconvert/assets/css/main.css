@@ -135,7 +135,9 @@ a:hover{text-decoration:underline}
 
 /* Ingredient selector with category badge + verified indicator */
 .ingredient-select-wrap{position:relative}
-.ingredient-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--color-text-muted)}
+.ingredient-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:.8rem;color:var(--color-text-muted)}
+.ingredient-sources{font-size:.78rem}
+.ingredient-sources a{text-decoration:underline}
 .ingredient-meta .badge{
   background:var(--color-chip-bg);border-radius:999px;padding:3px 10px;font-weight:600;font-size:.75rem;
 }

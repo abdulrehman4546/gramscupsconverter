@@ -15,7 +15,8 @@
 		'baking': 'Baking & Flours',
 		'sweeteners': 'Sweeteners',
 		'dairy-fats': 'Dairy & Fats',
-		'liquids': 'Liquids'
+		'liquids': 'Liquids',
+		'nuts-seeds': 'Nuts & Seeds'
 	};
 
 	function currentMlPerCup( standardKey ) {
@@ -174,6 +175,7 @@
 		var elPlus = document.getElementById( 'cc-amount-plus' );
 		var elCategoryBadge = document.getElementById( 'cc-ingredient-category' );
 		var elVerifiedBadge = document.getElementById( 'cc-ingredient-verified' );
+		var elSourcesWrap = document.getElementById( 'cc-ingredient-sources' );
 
 		var elFraction = document.getElementById( 'cc-result-fraction' );
 		var elLead = document.getElementById( 'cc-result-lead' );
@@ -228,6 +230,22 @@
 			if ( elMeasureMethod ) {
 				var method = ( data.methods && data.methods[ elIngredient.value ] ) || 'Spoon and level';
 				elMeasureMethod.textContent = method;
+			}
+			// Real, clickable source citations (USDA / King Arthur) instead of
+			// just the word "Verified" — this is a genuine differentiator
+			// from converters that claim accuracy without naming a source.
+			if ( elSourcesWrap ) {
+				elSourcesWrap.textContent = '';
+				var ingSources = ( data.sources && data.sources[ elIngredient.value ] ) || [];
+				ingSources.forEach( function ( src, i ) {
+					if ( i > 0 ) elSourcesWrap.appendChild( document.createTextNode( ', ' ) );
+					var a = document.createElement( 'a' );
+					a.href = src.url;
+					a.target = '_blank';
+					a.rel = 'noopener noreferrer';
+					a.textContent = src.label;
+					elSourcesWrap.appendChild( a );
+				} );
 			}
 		}
 

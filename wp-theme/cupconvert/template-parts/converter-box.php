@@ -43,6 +43,7 @@ $initial_to         = isset( $args['initial_to'] ) ? $args['initial_to'] : 'cup'
 			<div class="ingredient-meta" id="cc-ingredient-meta">
 				<span class="badge" id="cc-ingredient-category"></span>
 				<span id="cc-ingredient-verified"></span>
+				<span class="ingredient-sources" id="cc-ingredient-sources"></span>
 			</div>
 		</div>
 
