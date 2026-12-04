@@ -21,7 +21,13 @@ function cupconvert_get_sources() {
 }
 
 /**
- * Ingredient densities, grams per US customary cup (236.588 ml).
+ * Default ingredient densities, grams per US customary cup (236.588 ml) —
+ * used ONLY as the one-time seed data for the 'cc_ingredient' custom post
+ * type (see inc/ingredient-cpt.php). Once seeded, the live, editable copy
+ * lives in the database as real WP posts the site owner can add to or
+ * correct from wp-admin without touching code; cupconvert_get_ingredient_data()
+ * (defined in inc/ingredient-cpt.php) reads from there, not from this array.
+ *
  * 'verified' => true means cross-checked against the source(s) named in
  * 'source' (usually USDA FoodData Central and/or the King Arthur Baking
  * ingredient weight chart). 'verified' => false means the figure is a
@@ -29,7 +35,7 @@ function cupconvert_get_sources() {
  * honestly rather than claiming false precision. 'category' groups
  * ingredients for the search/filter UI in ingredient-grid.php.
  */
-function cupconvert_get_ingredient_data() {
+function cupconvert_get_default_ingredients() {
 	return array(
 
 		// ---------- Baking & Flours ----------

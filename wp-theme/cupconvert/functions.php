@@ -13,6 +13,7 @@ define( 'CUPCONVERT_DIR', get_template_directory() );
 define( 'CUPCONVERT_URI', get_template_directory_uri() );
 
 require_once CUPCONVERT_DIR . '/inc/ingredients-data.php';
+require_once CUPCONVERT_DIR . '/inc/ingredient-cpt.php';
 require_once CUPCONVERT_DIR . '/inc/seo-schema.php';
 require_once CUPCONVERT_DIR . '/inc/meta-tags.php';
 require_once CUPCONVERT_DIR . '/inc/ad-slots.php';
