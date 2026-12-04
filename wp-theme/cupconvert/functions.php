@@ -66,7 +66,11 @@ function cupconvert_assets() {
 
 	// filemtime() cache-busting: version string changes the instant a file is
 	// edited, so browsers/CDNs never serve a stale asset after deploy.
-	wp_enqueue_style( 'cupconvert-tokens', CUPCONVERT_URI . '/assets/css/tokens.css', array(), file_exists( $tokens_path ) ? filemtime( $tokens_path ) : CUPCONVERT_VERSION );
+	// Inter: a crisper, more "designed" UI face than the system-font stack —
+	// the single biggest lever for a premium feel without touching layout
+	// or color. font-display:swap avoids a render-blocking wait.
+	wp_enqueue_style( 'cupconvert-font-inter', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap', array(), null );
+	wp_enqueue_style( 'cupconvert-tokens', CUPCONVERT_URI . '/assets/css/tokens.css', array( 'cupconvert-font-inter' ), file_exists( $tokens_path ) ? filemtime( $tokens_path ) : CUPCONVERT_VERSION );
 	wp_enqueue_style( 'cupconvert-main', CUPCONVERT_URI . '/assets/css/main.css', array( 'cupconvert-tokens' ), file_exists( $main_path ) ? filemtime( $main_path ) : CUPCONVERT_VERSION );
 
 	wp_enqueue_script( 'cupconvert-theme-toggle', CUPCONVERT_URI . '/assets/js/theme-toggle.js', array(), file_exists( $toggle_path ) ? filemtime( $toggle_path ) : CUPCONVERT_VERSION, false );

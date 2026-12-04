@@ -15,6 +15,26 @@ a{color:var(--color-primary);text-decoration:none}
 a:hover{text-decoration:underline}
 .container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
 
+/* A single, consistent focus ring everywhere instead of each browser's
+   default outline — reads as deliberate rather than overlooked. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible{
+  outline:2px solid var(--color-primary);outline-offset:2px;border-radius:4px;
+}
+
+/* Every interactive control gets the same press/hover feel: a quick,
+   eased transition plus a tiny lift on hover and a tiny press-down on
+   click. Cheap-feeling UI usually has zero or inconsistent motion —
+   this single rule block is what makes every button in the theme feel
+   like part of one coherent system. */
+button, .chip, .ingredient-card, .cta-recipe, .copy-btn, .share-btn, .stepper-btn, .swap-btn, .sidebar-link, .accordion-item summary{
+  transition:transform .15s var(--ease-out), box-shadow .15s var(--ease-out), background-color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.chip:hover, .ingredient-card:hover, .stepper-btn:hover, .swap-btn:hover{transform:translateY(-1px)}
+.cta-recipe:hover, .copy-btn:hover, .share-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.chip:active, .ingredient-card:active, .cta-recipe:active, .copy-btn:active, .share-btn:active, .stepper-btn:active, .swap-btn:active{
+  transform:translateY(0) scale(.97);
+}
+
 /* =========================================================
    App shell: fixed sidebar (desktop) / slide-in drawer (mobile)
    ========================================================= */
@@ -88,7 +108,7 @@ a:hover{text-decoration:underline}
 
 /* ---------- Hero ---------- */
 .hero{padding:28px 0 12px}
-.hero h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 6px;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
 .hero p.subtitle{color:var(--color-text-muted);margin:0 0 20px;font-size:1.05rem}
 
 /* =========================================================
@@ -145,7 +165,10 @@ a:hover{text-decoration:underline}
 .ingredient-meta .unverified{color:#b8860b;font-weight:700}
 
 /* Live output readout */
-.result-readout{background:var(--color-chip-bg);border-radius:var(--radius-md);padding:20px}
+.result-readout{
+  background:linear-gradient(165deg, var(--color-chip-bg), color-mix(in srgb, var(--color-chip-bg) 80%, var(--color-surface)));
+  border:1px solid var(--color-border);border-radius:var(--radius-md);padding:20px;
+}
 .result-readout .result-lead{font-size:.95rem;color:var(--color-text-muted);margin:0 0 6px}
 .result-readout .result-fraction{font-size:2.4rem;font-weight:800;color:var(--color-text);line-height:1.1}
 .result-readout .result-unit-accent{color:var(--color-primary-dark)}
@@ -163,11 +186,12 @@ a:hover{text-decoration:underline}
 
 .cta-recipe{
   display:flex;align-items:center;justify-content:center;gap:8px;
-  background:var(--color-accent);color:#fff;border-radius:999px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 92%, white), var(--color-accent));
+  color:#fff;border-radius:999px;box-shadow:var(--shadow-sm);
   padding:14px 20px;font-weight:700;font-size:.95rem;min-height:44px;text-align:center;
 }
-.cta-recipe:hover{background:#45613a;text-decoration:none;color:#fff}
-[data-theme="dark"] .cta-recipe:hover{background:#7c9169}
+.cta-recipe:hover{background:linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 96%, white), #45613a);text-decoration:none;color:#fff}
+[data-theme="dark"] .cta-recipe:hover{background:linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 92%, white), #7c9169)}
 
 .result-actions{display:flex;flex-wrap:wrap;gap:10px}
 .copy-btn, .share-btn{
@@ -183,8 +207,11 @@ a:hover{text-decoration:underline}
   background:var(--color-chip-bg);border:1px solid var(--color-border);border-radius:999px;
   padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;
 }
-.chip:hover{border-color:var(--color-primary)}
-.chip.is-active{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.chip:hover{border-color:var(--color-primary);box-shadow:var(--shadow-sm)}
+.chip.is-active{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 88%, white), var(--color-primary));
+  color:#fff;border-color:var(--color-primary);box-shadow:var(--shadow-sm);
+}
 
 /* ---------- Accordions (below hero card) ---------- */
 .accordion-group{margin-top:20px;display:flex;flex-direction:column;gap:10px}
@@ -226,7 +253,7 @@ a:hover{text-decoration:underline}
 
 /* ---------- Sections ---------- */
 section.section{padding:36px 0}
-.section h2{font-size:1.5rem;margin:0 0 16px;font-weight:800}
+.section h2{font-size:1.5rem;margin:0 0 16px;font-weight:800;letter-spacing:-.01em}
 
 .ingredient-filter-bar{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
 .ingredient-search{
@@ -250,7 +277,7 @@ section.section{padding:36px 0}
   padding:14px;cursor:pointer;text-align:center;min-height:88px;position:relative;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
 }
-.ingredient-card:hover{border-color:var(--color-primary);box-shadow:var(--shadow-sm)}
+.ingredient-card:hover{border-color:var(--color-primary);box-shadow:var(--shadow-md)}
 .ingredient-card .emoji{font-size:1.6rem}
 .ingredient-card .name{font-size:.85rem;font-weight:700}
 .ingredient-card-link{
