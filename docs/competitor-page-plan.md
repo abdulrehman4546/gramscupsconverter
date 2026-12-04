@@ -73,6 +73,54 @@ separately once Batches A–D are live.)
    IndexNow) in small groups, not all 1,875 at once — avoids Google
    treating the site as a sudden spam-like mass-publish.
 
+## Keyword-priority rebuild (from 4,916-row ranking export, Dec 2026)
+
+Competitor's own keyword data shows they frequently rank WEAK (position 10-50)
+on their own highest-volume terms — meaning "has a page" ≠ "wins the search."
+That gap is our actual opportunity, bigger than just filling page-type gaps.
+
+### Tier 1 — huge volume, competitor ranks weak (highest-leverage targets)
+- `cups-to-ounces` / `ounces-to-cups` family — "how many ounces in a cup" is
+  **1,000,000/mo volume** and competitor sits at position 26. "oz to cups"
+  110K vol, position 10. This single page-pair is worth more than almost
+  everything else combined if we can out-rank it.
+- Temperature conversions (`celsius-to-fahrenheit`, `fahrenheit-to-celsius`,
+  plus specific-degree pages like `180-c-to-f`, `220-c-to-f`, `350-f-to-c`) —
+  individually 10K-110K volume each, KD mostly 25-45 (moderate, winnable),
+  and competitor often ranks 7-30 even on their own dedicated pages. We have
+  **zero temperature pages today** — pure greenfield opportunity.
+- `pounds-to-grams`, `kg-to-pounds` — 18-40K volume, KD ~45-53, competitor
+  rank 6-16 (beatable with a denser/better page, already built for
+  pounds-to-grams).
+
+### Tier 2 — already strong for competitor, harder but high-value
+- `grams-to-cups` (40.5K vol, KD 43, competitor position 2) and
+  `cups-to-grams` — core brand keyword, worth contesting directly since our
+  ingredient-density table is a genuine differentiator vs. their single
+  number.
+- `tablespoons-to-cups` / `cups-to-tablespoons` (90.5K vol, KD 26-35,
+  competitor position 3-11) — fixed-ratio page, we already have this; needs
+  on-page strengthening (schema, speed, depth) to actually move past them.
+- `grams-to-tablespoons`, `tablespoons-to-grams`, `grams-to-teaspoons` —
+  14-22K volume each, competitor position 2-5 (strong), density-dependent —
+  our multi-ingredient table is the right differentiator here.
+
+### Tier 3 — long-tail, auto-covered
+- Every `{amount}-{unit}-{ingredient}-to-{unit}` combination (the 1,535
+  numbered pages) — already served live by `/convert/`, no action needed.
+
+### What actually wins Tier 1 (temperature + oz/cup) against a weak-ranking competitor
+1. Build the missing pages (temperature set is 100% new, oz/cup pair exists
+   but may need a content depth pass).
+2. Answer the exact query in the first sentence (e.g. "There are 8 fluid
+   ounces in 1 US cup") — competitor's weak rank on these often means thin or
+   buried answers, an easy AEO/featured-snippet win.
+3. Full FAQ + HowTo + Breadcrumb schema on every one (already our pattern).
+4. Internal-link these high-volume pages prominently from the homepage and
+   footer mega-nav (see "All conversion tools" directory, still pending) —
+   competitor's own weak rank suggests their internal linking isn't
+   reinforcing these pages either.
+
 ## Open items
 
 - [ ] Confirm domain (`gramscupsconverter.com` vs `easygramstocups.com`) — needed before any of this goes live on a real site.
