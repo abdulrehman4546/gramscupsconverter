@@ -388,6 +388,7 @@ function cupconvert_get_unit_slug_map() {
 		'oz'   => 'oz',
 		'tbsp' => 'tbsp',
 		'tsp'  => 'tsp',
+		'lb'   => 'pounds',
 	);
 }
 
@@ -407,6 +408,26 @@ function cupconvert_unit_slug_to_code( $slug ) {
  */
 function cupconvert_unit_label( $code ) {
 	return cupconvert_unit_code_to_slug( $code );
+}
+
+/**
+ * Singular-aware unit label for sentences like "1 pound equals..." instead
+ * of the always-plural slug form ("1 pounds equals..."). Only grams/ml/oz
+ * stay the same in singular, so this only needs a few overrides.
+ */
+function cupconvert_unit_label_n( $code, $amount ) {
+	$plural = cupconvert_unit_label( $code );
+	if ( 1 != (float) $amount ) {
+		return $plural;
+	}
+	$singular = array(
+		'cups'    => 'cup',
+		'tbsp'    => 'tablespoon',
+		'tsp'     => 'teaspoon',
+		'pounds'  => 'pound',
+		'grams'   => 'gram',
+	);
+	return isset( $singular[ $plural ] ) ? $singular[ $plural ] : $plural;
 }
 
 /**
@@ -486,6 +507,7 @@ function cupconvert_convert_amount( $amount, $from_unit, $to_unit, $grams_per_cu
 		switch ( $unit ) {
 			case 'g':    return $amount;
 			case 'oz':   return $amount * 28.3495;
+			case 'lb':   return $amount * 453.592;
 			case 'cup':  return $amount * $grams_per_cup;
 			case 'ml':   return $amount * ( $grams_per_cup / $mlpc );
 			case 'tbsp': return $amount * ( $grams_per_cup / $tbsppc );
@@ -497,6 +519,7 @@ function cupconvert_convert_amount( $amount, $from_unit, $to_unit, $grams_per_cu
 		switch ( $unit ) {
 			case 'g':    return $grams;
 			case 'oz':   return $grams / 28.3495;
+			case 'lb':   return $grams / 453.592;
 			case 'cup':  return $grams / $grams_per_cup;
 			case 'ml':   return $grams / ( $grams_per_cup / $mlpc );
 			case 'tbsp': return $grams / ( $grams_per_cup / $tbsppc );

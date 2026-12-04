@@ -19,6 +19,7 @@ require_once CUPCONVERT_DIR . '/inc/ad-slots.php';
 require_once CUPCONVERT_DIR . '/inc/density-chart.php';
 require_once CUPCONVERT_DIR . '/inc/conversion-routes.php';
 require_once CUPCONVERT_DIR . '/inc/legal-pages.php';
+require_once CUPCONVERT_DIR . '/inc/unit-pairs-data.php';
 require_once CUPCONVERT_DIR . '/inc/evergreen-pages.php';
 
 /**

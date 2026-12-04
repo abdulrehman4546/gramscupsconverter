@@ -48,3 +48,32 @@ function cupconvert_seed_evergreen_pages() {
 	}
 }
 add_action( 'after_switch_theme', 'cupconvert_seed_evergreen_pages' );
+
+/**
+ * Seeds one real WP Page per entry in cupconvert_get_unit_pairs(), all
+ * sharing page-unit-pair.php — the pair itself is read at render time from
+ * '_cupconvert_pair_key' postmeta, not from a separate template per pair.
+ * Idempotent, same pattern as cupconvert_seed_evergreen_pages() above.
+ */
+function cupconvert_seed_unit_pairs() {
+	foreach ( cupconvert_get_unit_pairs() as $slug => $pair ) {
+		$existing = get_page_by_path( $slug );
+		if ( $existing instanceof WP_Post ) {
+			continue;
+		}
+
+		$page_id = wp_insert_post( array(
+			'post_title'   => $pair['title'],
+			'post_name'    => $slug,
+			'post_content' => '',
+			'post_status'  => 'publish',
+			'post_type'    => 'page',
+		) );
+
+		if ( $page_id && ! is_wp_error( $page_id ) ) {
+			update_post_meta( $page_id, '_wp_page_template', 'page-unit-pair.php' );
+			update_post_meta( $page_id, '_cupconvert_pair_key', $slug );
+		}
+	}
+}
+add_action( 'after_switch_theme', 'cupconvert_seed_unit_pairs' );
