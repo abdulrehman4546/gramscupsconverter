@@ -4,6 +4,13 @@
  * /convert/{amount}-{unit}-{ingredient}-to-{unit}/ once the slug has
  * already been validated — if we're here, cupconvert_resolve_conversion_state()
  * is guaranteed to return real data.
+ *
+ * Shared by every /convert/ URL, so improvements here apply site-wide:
+ * meta description + Open Graph (inc/meta-tags.php), a focus-keyword-led
+ * title and lead sentence, a real inline SVG density-comparison chart
+ * (not a stock photo — an actual diagram built from this page's own
+ * numbers), and expanded, ingredient-specific written content instead of
+ * a templated one-paragraph answer.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,9 +34,18 @@ $ingredient_key = $state['ingredient_key'];
 
 $content    = cupconvert_get_conversion_content( $amount, $from_unit, $ingredient_key, $to_unit );
 $ingredient = $content['ingredient'];
+$sources    = cupconvert_get_ingredient_sources( $ingredient_key );
+$method     = cupconvert_get_measuring_method( $ingredient_key );
+$category_labels = cupconvert_get_categories();
+$category_label  = isset( $category_labels[ $ingredient['category'] ] ) ? $category_labels[ $ingredient['category'] ] : $ingredient['category'];
 
 $from_label = cupconvert_unit_label( $from_unit );
 $to_label   = cupconvert_unit_label( $to_unit );
+
+// The exact phrase we want this page to rank for — used as the H1, in the
+// meta title/description, and worked naturally into the body copy below,
+// rather than only appearing once at the top.
+$focus_keyword = sprintf( '%s %s %s to %s', $amount, $from_label, $ingredient['label'], $to_label );
 
 $page_title = sprintf(
 	/* translators: 1: amount, 2: from unit, 3: ingredient, 4: to unit */
@@ -40,18 +56,23 @@ $page_title = sprintf(
 add_filter( 'pre_get_document_title', function () use ( $page_title ) {
 	return $page_title . ' — ' . get_bloginfo( 'name' );
 } );
-add_filter( 'wpseo_metadesc', function () use ( $amount, $from_label, $ingredient, $to_label, $content ) {
-	return sprintf(
-		'%s %s of %s equals %s %s. Exact, ingredient-specific conversion with a full baking equivalents chart.',
-		$amount, $from_label, $ingredient['label'], $content['result'], $to_label
-	);
-}, 10, 1 );
+
+$meta_description = sprintf(
+	'%s %s of %s equals %s %s (%s per cup). %s ingredient density, measuring method, and a full equivalents chart — not a generic one-size-fits-all conversion.',
+	$amount, $from_label, $ingredient['label'], $content['result'], $to_label, $ingredient['grams_per_cup'] . 'g',
+	$ingredient['verified'] ? 'USDA-checked' : 'Estimated'
+);
+cupconvert_set_meta( array(
+	'description'   => $meta_description,
+	'focus_keyword' => $focus_keyword,
+) );
 
 get_header();
 
 // Pre-fill via the same URL-state vocabulary assets/js/converter.js already
 // reads on load, so this page's converter box opens already showing this result.
 $ingredients = cupconvert_get_ingredient_data();
+
 ?>
 
 <main id="main">
@@ -68,9 +89,9 @@ $ingredients = cupconvert_get_ingredient_data();
 			<?php
 			printf(
 				/* translators: 1: amount+from unit, 2: ingredient, 3: result+to unit */
-				esc_html__( '%1$s %2$s of %3$s is %4$s %5$s.', 'cupconvert' ),
+				esc_html__( '%1$s %2$s of %3$s is %4$s %5$s — calculated from a density of %6$s grams per US cup, not a generic one-size-fits-all ratio.', 'cupconvert' ),
 				esc_html( $amount ), esc_html( $from_label ), esc_html( $ingredient['label'] ),
-				esc_html( $content['result'] ), esc_html( $to_label )
+				esc_html( $content['result'] ), esc_html( $to_label ), esc_html( $ingredient['grams_per_cup'] )
 			);
 			?>
 		</p>
@@ -90,13 +111,47 @@ $ingredients = cupconvert_get_ingredient_data();
 	</section>
 
 	<section class="section container">
+		<h2><?php printf( esc_html__( 'About This %s Conversion', 'cupconvert' ), esc_html( $ingredient['label'] ) ); ?></h2>
+		<div style="max-width:720px">
+			<p>
+				<?php
+				printf(
+					/* translators: 1: ingredient, 2: category, 3: density, 4: method */
+					esc_html__( '%1$s is a %2$s ingredient with a measured density of %3$s grams per US customary cup (236.6 ml). That number is the entire reason a generic grams-to-cups converter gets this wrong: a converter built around water\'s density (about 237 g/cup) would be off by a meaningful margin for %1$s. The recommended way to measure it is to %4$s.', 'cupconvert' ),
+					esc_html( $ingredient['label'] ), esc_html( strtolower( $category_label ) ), esc_html( $ingredient['grams_per_cup'] ), esc_html( lcfirst( $method ) )
+				);
+				?>
+			</p>
+			<p><?php echo esc_html( $ingredient['note'] ); ?></p>
+			<?php if ( ! empty( $sources ) ) : ?>
+				<p style="font-size:.9rem;color:var(--color-text-muted)">
+					<?php esc_html_e( 'Density cross-checked against:', 'cupconvert' ); ?>
+					<?php foreach ( $sources as $i => $src ) : ?>
+						<?php if ( $i > 0 ) echo ', '; ?>
+						<a href="<?php echo esc_url( $src['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $src['label'] ); ?></a>
+					<?php endforeach; ?>.
+				</p>
+			<?php else : ?>
+				<p style="font-size:.9rem;color:var(--color-text-muted);font-style:italic">
+					<?php esc_html_e( 'This density is a commonly-cited estimate, not yet independently cross-checked against USDA or King Arthur Baking data — treat it as approximate for precise baking.', 'cupconvert' ); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+	</section>
+
+	<section class="section container">
 		<h2><?php esc_html_e( 'The Formula', 'cupconvert' ); ?></h2>
 		<p style="color:var(--color-text-muted)"><?php echo esc_html( $content['formula_text'] ); ?></p>
-		<?php if ( ! $ingredient['verified'] ) : ?>
-			<p style="background:var(--color-chip-bg);padding:12px 16px;border-radius:var(--radius-md);font-size:.9rem">
-				⚠️ <?php esc_html_e( 'This density is a community-sourced estimate, not yet cross-checked against USDA/King Arthur data — treat it as approximate.', 'cupconvert' ); ?>
-			</p>
-		<?php endif; ?>
+	</section>
+
+	<section class="section container">
+		<h2><?php esc_html_e( 'How 100g Compares Across Ingredients', 'cupconvert' ); ?></h2>
+		<p style="color:var(--color-text-muted);margin-top:-8px;max-width:680px">
+			<?php printf( esc_html__( 'The chart below shows how much cup space 100 grams of %s takes up next to flour, sugar, and butter — the three ingredients most recipes are built around.', 'cupconvert' ), esc_html( $ingredient['label'] ) ); ?>
+		</p>
+		<div style="max-width:440px;margin-top:12px">
+			<?php echo cupconvert_render_density_chart( $ingredient_key, $ingredients ); ?>
+		</div>
 	</section>
 
 	<section class="section container">
@@ -113,11 +168,6 @@ $ingredients = cupconvert_get_ingredient_data();
 				</tbody>
 			</table>
 		</div>
-	</section>
-
-	<section class="section container">
-		<h2><?php esc_html_e( 'Kitchen Tip', 'cupconvert' ); ?></h2>
-		<p><?php echo esc_html( $ingredient['note'] ); ?></p>
 	</section>
 
 	<section class="section container" id="faq">

@@ -7,9 +7,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-get_header();
-
 $ingredients = cupconvert_get_ingredient_data();
+
+// Must run before get_header() — see the docblock note in
+// page-tablespoon-grams.php for why (wp_head() prints <title> at
+// priority 1, before any filter registered after get_header() can apply).
+cupconvert_set_meta( array(
+	'description'   => sprintf(
+		'Free grams-to-cups converter for %d+ ingredients, each with its own measured density — not one generic ratio. Includes a recipe scaler, oven temperature converter, and verified source citations.',
+		count( $ingredients )
+	),
+	'focus_keyword' => 'grams to cups converter',
+) );
+
+get_header();
 ?>
 
 <main id="main">

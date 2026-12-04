@@ -13,10 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-get_header();
-
 $ingredients = cupconvert_get_ingredient_data();
-$table_keys  = array( 'water', 'milk', 'granulated-sugar', 'brown-sugar', 'powdered-sugar', 'honey', 'butter', 'all-purpose-flour', 'peanut-butter', 'vegetable-oil' );
+$table_keys  = array( 'water', 'milk', 'granulated-sugar', 'brown-sugar', 'powdered-sugar', 'honey', 'maple-syrup', 'butter', 'all-purpose-flour', 'peanut-butter', 'vegetable-oil', 'cocoa-powder' );
 
 $tbsp_grams = array();
 foreach ( $table_keys as $key ) {
@@ -25,15 +23,34 @@ foreach ( $table_keys as $key ) {
 	}
 }
 
-$water_g = isset( $tbsp_grams['water'] ) ? $tbsp_grams['water'] : 14.8;
-$sugar_g = isset( $tbsp_grams['granulated-sugar'] ) ? $tbsp_grams['granulated-sugar'] : 12.5;
+$water_g  = isset( $tbsp_grams['water'] ) ? $tbsp_grams['water'] : 14.8;
+$sugar_g  = isset( $tbsp_grams['granulated-sugar'] ) ? $tbsp_grams['granulated-sugar'] : 12.5;
 $butter_g = isset( $tbsp_grams['butter'] ) ? $tbsp_grams['butter'] : 14.2;
+$honey_g  = isset( $tbsp_grams['honey'] ) ? $tbsp_grams['honey'] : 21.3;
+$flour_g  = isset( $tbsp_grams['all-purpose-flour'] ) ? $tbsp_grams['all-purpose-flour'] : 7.8;
 
-$page_title = __( 'How Many Grams Are in a Tablespoon?', 'cupconvert' );
+$focus_keyword = 'how many grams in a tablespoon';
+$page_title    = __( 'How Many Grams Are in a Tablespoon?', 'cupconvert' );
 
+// IMPORTANT: this add_filter() call — and cupconvert_set_meta() below — MUST
+// run before get_header(), because get_header() includes header.php, which
+// fires wp_head(). WordPress's title-tag feature prints <title> as part of
+// wp_head() at priority 1, so a filter registered after get_header() has
+// already run is too late to change it. An earlier version of this file
+// called get_header() first and registered this filter afterward — it
+// silently never took effect; the page just happened to show its own
+// post_title by coincidence. Fixed by doing all setup before get_header().
 add_filter( 'pre_get_document_title', function () use ( $page_title ) {
 	return $page_title . ' (By Ingredient) — ' . get_bloginfo( 'name' );
 } );
+
+cupconvert_set_meta( array(
+	'description'   => sprintf(
+		'A tablespoon of water weighs about %s g, sugar %s g, butter %s g, and honey %s g. No single number is correct for every ingredient — see the full by-ingredient table and why that is.',
+		$water_g, $sugar_g, $butter_g, $honey_g
+	),
+	'focus_keyword' => $focus_keyword,
+) );
 
 $faqs = array(
 	array(
@@ -51,7 +68,13 @@ $faqs = array(
 		'q' => 'Is a tablespoon always 15 ml?',
 		'a' => 'In the US, a tablespoon is 14.79 ml (1/16 of a US customary cup). Australia uses a larger 20 ml tablespoon. This page assumes the US tablespoon unless you select a different cup standard in the converter above.',
 	),
+	array(
+		'q' => 'How many tablespoons are in a cup?',
+		'a' => 'There are always 16 US tablespoons in 1 US cup, regardless of the ingredient — this is a fixed volume ratio. What changes by ingredient is the weight, not the tablespoon count.',
+	),
 );
+
+get_header();
 ?>
 
 <main id="main">
@@ -114,10 +137,30 @@ $faqs = array(
 	</section>
 
 	<section class="section container">
+		<h2><?php esc_html_e( 'Visualizing the Difference', 'cupconvert' ); ?></h2>
+		<p style="color:var(--color-text-muted);margin-top:-8px;max-width:680px">
+			<?php printf( esc_html__( 'The chart below shows 100 grams — not a tablespoon — of flour, sugar, and butter side by side in cups, so you can see why the same weight behaves so differently by volume. (Scroll back up to the converter for the exact tablespoon figures.)', 'cupconvert' ) ); ?>
+		</p>
+		<div style="max-width:440px;margin-top:12px">
+			<?php echo cupconvert_render_density_chart( 'all-purpose-flour', $ingredients, 100, array( 'granulated-sugar', 'butter', 'honey' ) ); ?>
+		</div>
+	</section>
+
+	<section class="section container">
 		<h2><?php esc_html_e( 'Why There\'s No Single Answer', 'cupconvert' ); ?></h2>
 		<div style="max-width:720px">
 			<p><?php esc_html_e( 'A tablespoon measures volume, not weight. The actual weight depends on how densely an ingredient packs into that volume — honey is thick and dense (about 21 g per tablespoon), while flour is light and airy (about 8 g per tablespoon). Water sits in the middle at roughly 14.8 g, which is why many generic converters quote "15 grams" as if it applied to everything.', 'cupconvert' ); ?></p>
 			<p><?php esc_html_e( 'For baking, this difference matters: substituting a tablespoon-for-tablespoon measurement between two ingredients of different density will throw off your recipe\'s actual weight ratios even though the volume looks the same.', 'cupconvert' ); ?></p>
+			<h3><?php esc_html_e( 'A quick sanity check', 'cupconvert' ); ?></h3>
+			<p>
+				<?php
+				printf(
+					/* translators: 1: flour grams, 2: honey grams */
+					esc_html__( 'One tablespoon of all-purpose flour (%1$s g) weighs less than a third of one tablespoon of honey (%2$s g) — same volume, nearly 3x the weight. If a recipe says "1 tbsp" and you weigh it on a scale expecting flour-like numbers, a dense liquid ingredient will look wrong even though you measured correctly.', 'cupconvert' ),
+					esc_html( $flour_g ), esc_html( $honey_g )
+				);
+				?>
+			</p>
 		</div>
 	</section>
 

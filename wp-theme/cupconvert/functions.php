@@ -14,7 +14,9 @@ define( 'CUPCONVERT_URI', get_template_directory_uri() );
 
 require_once CUPCONVERT_DIR . '/inc/ingredients-data.php';
 require_once CUPCONVERT_DIR . '/inc/seo-schema.php';
+require_once CUPCONVERT_DIR . '/inc/meta-tags.php';
 require_once CUPCONVERT_DIR . '/inc/ad-slots.php';
+require_once CUPCONVERT_DIR . '/inc/density-chart.php';
 require_once CUPCONVERT_DIR . '/inc/conversion-routes.php';
 require_once CUPCONVERT_DIR . '/inc/legal-pages.php';
 require_once CUPCONVERT_DIR . '/inc/evergreen-pages.php';
