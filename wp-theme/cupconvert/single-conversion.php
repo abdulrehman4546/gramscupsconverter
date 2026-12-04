@@ -62,10 +62,26 @@ $meta_description = sprintf(
 	$amount, $from_label, $ingredient['label'], $content['result'], $to_label, $ingredient['grams_per_cup'] . 'g',
 	$ingredient['verified'] ? 'USDA-checked' : 'Estimated'
 );
-cupconvert_set_meta( array(
+
+// Only a whitelisted set of "round" amounts (100g, 1 cup, 250g, etc.) is
+// allowed to rank as its own page. Every other amount still computes a
+// correct, working result (no 404, no degraded experience) but is
+// noindexed with its canonical pointed at the nearest round sibling —
+// otherwise every possible amount (100.5g, 137g, 3.7 cups, ...) would
+// compete as a thin near-duplicate of the ingredient's real page, which is
+// exactly the pattern that got financespots flagged in an AdSense
+// low-value-content review. Built in from the start here, not patched in
+// after an approval gets rejected.
+$meta_args = array(
 	'description'   => $meta_description,
 	'focus_keyword' => $focus_keyword,
-) );
+);
+if ( ! cupconvert_is_round_amount( $amount ) ) {
+	$canonical_slug         = cupconvert_build_conversion_slug( cupconvert_nearest_round_amount( $amount ), $from_unit, $ingredient_key, $to_unit );
+	$meta_args['canonical'] = home_url( '/convert/' . $canonical_slug . '/' );
+	$meta_args['noindex']   = true;
+}
+cupconvert_set_meta( $meta_args );
 
 get_header();
 

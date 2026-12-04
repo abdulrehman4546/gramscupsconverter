@@ -499,6 +499,50 @@ function cupconvert_parse_conversion_slug( $slug ) {
 }
 
 /**
+ * The amounts we're willing to let Google index as their own /convert/
+ * page. Everything else is a real, working conversion (never 404s, always
+ * computes correctly) but gets noindex + a canonical pointer to its
+ * nearest round sibling instead of competing as a separate thin/duplicate
+ * page — see cupconvert_set_meta()'s $noindex doc for why this matters
+ * for AdSense review specifically, not just general SEO hygiene.
+ */
+function cupconvert_get_round_amounts() {
+	return array( 0.25, 0.33, 0.5, 0.67, 0.75, 1, 2, 3, 4, 5, 6, 8, 10, 16, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 750, 800, 900, 1000 );
+}
+
+/**
+ * True if $amount is already in the round-amounts whitelist (within a tiny
+ * float tolerance, since amounts arrive as strings from the URL).
+ */
+function cupconvert_is_round_amount( $amount ) {
+	$amount = (float) $amount;
+	foreach ( cupconvert_get_round_amounts() as $round ) {
+		if ( abs( $amount - $round ) < 0.0001 ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * The closest round amount to a non-round one, used to build the
+ * canonical URL a thin/noindexed page points to.
+ */
+function cupconvert_nearest_round_amount( $amount ) {
+	$amount  = (float) $amount;
+	$nearest = null;
+	$best_diff = null;
+	foreach ( cupconvert_get_round_amounts() as $round ) {
+		$diff = abs( $amount - $round );
+		if ( null === $best_diff || $diff < $best_diff ) {
+			$best_diff = $diff;
+			$nearest   = $round;
+		}
+	}
+	return $nearest;
+}
+
+/**
  * Pure-PHP mirror of the grams<->unit math in assets/js/converter.js, used
  * server-side so conversion pages render a correct, pre-computed result
  * (and still work with JavaScript disabled).

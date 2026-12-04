@@ -44,6 +44,24 @@ function cupconvert_has_seo_plugin() {
  *                                 keyword near the start.
  *     @type string $focus_keyword Primary keyword this page targets.
  *     @type string $image         Absolute URL to an OG/Twitter image.
+ *     @type string $canonical     Absolute URL to use as the canonical
+ *                                 instead of this request's own URL — used
+ *                                 by single-conversion.php to point a
+ *                                 non-"round" amount at its nearest round
+ *                                 sibling, consolidating ranking signals
+ *                                 instead of letting every possible amount
+ *                                 compete as its own thin duplicate page.
+ *     @type bool   $noindex      True to print a noindex,follow robots
+ *                                 meta tag — used for the same non-round
+ *                                 amounts, so they stay crawlable (follow)
+ *                                 for internal link equity but never get
+ *                                 indexed as a near-duplicate of the
+ *                                 canonical page they point to. This is
+ *                                 exactly the "duplicate-content cluster"
+ *                                 pattern that got financespots flagged in
+ *                                 an AdSense low-value-content review —
+ *                                 built in here from the start instead of
+ *                                 fixed after the fact.
  * }
  */
 function cupconvert_set_meta( array $args ) {
@@ -52,6 +70,8 @@ function cupconvert_set_meta( array $args ) {
 		'description'   => '',
 		'focus_keyword' => '',
 		'image'         => '',
+		'canonical'     => '',
+		'noindex'       => false,
 	) );
 
 	// Also feed RankMath's and Yoast's own filters, so if either is active
@@ -106,7 +126,15 @@ function cupconvert_print_meta_tags() {
 	$path       = isset( $_SERVER['REQUEST_URI'] ) ? strtok( wp_unslash( $_SERVER['REQUEST_URI'] ), '?' ) : '/';
 	$url        = $scheme . '://' . $host . $path;
 
-	echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	// A template can override which URL this page claims as canonical
+	// (see cupconvert_set_meta()'s $canonical doc above) — otherwise it's
+	// always this exact request's own URL, as before.
+	$canonical_url = $meta['canonical'] ? $meta['canonical'] : $url;
+	echo '<link rel="canonical" href="' . esc_url( $canonical_url ) . '">' . "\n";
+
+	if ( ! empty( $meta['noindex'] ) ) {
+		echo '<meta name="robots" content="noindex,follow">' . "\n";
+	}
 
 	if ( cupconvert_has_seo_plugin() ) {
 		return; // Plugin owns description/OG/Twitter from here.
